@@ -1,0 +1,813 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap');
+
+/* Reset & Root Variables
+  (Variabel ini disesuaikan dengan TEMA FINAL Anda)
+*/
+:root {
+  --font-main: 'Poppins', sans-serif;
+
+  /* Warna Latar Belakang */
+  --bg-body: #99af7c;          /* Hijau Sage (Tema Final) */
+  --bg-dashboard: #7e6a51;     /* Abu-abu (Tema Final) */
+  --bg-cards: #ffffff;         /* Putih (Modal & Kartu) */
+  --bg-login-box: #fefbe8;     /* Krem (Login Box Tema Final) */
+  --bg-progress-bar: #e0e0e0;
+  --bg-input: #eeeeee;
+
+  /* Warna Teks */
+  --text-light: #ffffff;
+  --text-dark: #212529;
+  --text-tab-inactive: #eeeeee;
+  --text-login-error: #c93a3a;
+
+  /* Warna Aksen & Tombol */
+  --color-primary-green: #92cd5e;
+  --color-primary-green-hover: #76b966;
+  --color-gold-active: #E3CC78;
+  --color-gold-dark-border: #6db977;
+  --color-blue-water: #3b82f6;
+  --color-blue-water-hover: #60a5fa;
+
+  /* Warna Border */
+  --border-login-outer: #77491b;
+  --border-login-inner: #352515;
+  --border-light: #d1d1d1;
+  --border-disabled: #555;
+  --border-button-disabled: #777;
+}
+
+body {
+  margin: 0; /* Ubah dari 1 ke 0 untuk menghilangkan margin default */
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--bg-body);
+  color: var(--text-light);
+  font-size: 1.05rem; /* Ukuran font dasar dari tema final */
+  box-sizing: border-box; /* Include padding and border in element's total width and height */
+}
+
+*, *::before, *::after {
+  box-sizing: inherit;
+}
+
+
+.App {
+  text-align: center;
+  min-height: 100vh;
+}
+
+/* --- 1. Header --- */
+.header {
+  background-color: var(--bg-body);
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--color-gold-active); /* Border gold dari tema hijau */
+  flex-wrap: wrap; /* Allow wrapping on smaller screens */
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.header-logo img {
+  height: 90px; /* Ukuran logo dari tema hijau */
+  width: 90px;
+}
+
+.header-logo span {
+  font-size: 3rem; /* Font "GROW" dari tema Poppins */
+  font-weight: 700;
+  color: var(--text-light);
+}
+
+.header-stats {
+  display: flex;
+  gap: 20px;
+  font-size: 1.2rem; /* Font stats dari tema Poppins */
+  font-weight: 500;
+}
+
+.header-stats span {
+  color: var(--text-light); /* Pastikan teks stats putih */
+}
+
+.wallet-container {
+  display: flex;
+  gap: 10px;
+  align-items: center; /* Vertically align wallet button and logout */
+}
+
+/* Styling untuk Tombol Wallet Adapter */
+.wallet-adapter-button-trigger {
+  background-color: var(--color-primary-green) !important;
+  color: white !important;
+  border: 2px solid var(--color-gold-dark-border) !important;
+  border-radius: 8px !important;
+  font-family: var(--font-main) !important;
+  font-weight: 700 !important;
+  padding: 10px 15px !important;
+  font-size: 1rem !important;
+  transition: background-color 0.2s !important;
+}
+.wallet-adapter-button-trigger:hover {
+   background-color: var(--color-primary-green-hover) !important;
+   color: #f0f0f0 !important;
+}
+
+
+/* Tombol Logout */
+.logout-button {
+  background-color: #ffffff;
+  color: rgb(0, 0, 0);
+  border: none;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  font-family: var(--font-main); /* Pastikan ikut font */
+  font-size: 1rem;
+  height: fit-content; /* Samakan tinggi dengan tombol wallet */
+}
+.logout-button:hover {
+  background-color: #7e1201;
+  color: rgb(255, 255, 255);
+}
+
+/* --- 2. Halaman Login (Tema Krem Final) --- */
+.login-box {
+  background-color: var(--bg-login-box); /* Krem */
+  padding: 2rem;
+  padding-top: 4rem;
+  border-radius: 25px;
+  width: 90%;
+  max-width: 400px;
+  text-align: center;
+  position: relative;
+  margin: 50px auto 0 auto; /* tengahkan dan beri margin atas */
+
+  /* Double border (Tema Krem Final) */
+  box-shadow: 0 0 0 4px var(--border-login-inner),
+              0 0 0 8px var(--border-login-outer);
+}
+
+.login-logo {
+  width: 170px;  /* Ukuran logo besar (Tema Krem Final) */
+  height: 170px;
+  border-radius: 50%;
+  border: none;    /* Hapus border (Tema Krem Final) */
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.login-title {
+  font-family: var(--font-main);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--text-dark); /* Teks gelap di bg krem */
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.login-subtitle {
+  font-family: var(--font-main);
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--text-dark); /* Teks gelap di bg krem */
+  margin-bottom: 2rem;
+}
+
+.login-button-main {
+  background-color: var(--color-primary-green);
+  text-transform: uppercase;
+  color: var(--text-dark);
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-family: var(--font-main);
+  border: 3px solid var(--color-gold-dark-border);
+  width: 100%;
+  padding: 12px;
+  border-radius: 50px; /* Sangat melengkung (Tema Final) */
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.login-button-main:hover {
+  background-color: var(--color-primary-green-hover);
+  color: #f0f0f0;
+}
+
+.login-button-main:disabled {
+  background-color: var(--border-button-disabled);
+  border-color: var(--border-disabled);
+  cursor: not-allowed;
+}
+
+.login-error {
+  font-family: var(--font-main);
+  font-size: 0.85rem;
+  color: var(--text-login-error); /* Merah tua di bg krem */
+  margin-top: 1rem;
+  font-weight: 500;
+}
+
+/* --- 3. Konten Game Utama --- */
+.App-main {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.game-ui-container {
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Tombol Aksi Utama (Toko, Air) */
+.main-actions {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin: 1.5rem 0;
+  flex-wrap: wrap;
+}
+
+.main-action-btn {
+  background-color: rgb(50, 107, 36);
+  color: var(--text-light);
+  border: 3px solid var(--color-gold-dark-border); /* Border Emas (Tema Final) */
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 700; /* Bold (Tema Final) */
+  font-family: var(--font-main);
+  cursor: pointer;
+  transition: background-color 0.2s;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  text-transform: uppercase; /* (Tema Final) */
+}
+.main-action-btn:hover {
+  background-color: var(--color-primary-green-hover);
+  color: #f0f0f0;
+}
+
+
+/* --- 4. Modal (Pop-up) Styling --- */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.75);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000; /* Pastikan modal di atas */
+  backdrop-filter: blur(5px); /* Optional blur effect */
+}
+
+.modal-content {
+  background-color: var(--bg-cards); /* Putih */
+  color: var(--text-dark); /* Teks gelap */
+  font-family: var(--font-main); /* Pastikan ikut font */
+  padding: 2rem;
+  border-radius: 12px;
+  border: 2px solid var(--color-gold-active);
+  width: 90%;
+  max-width: 600px; /* Lebarkan sedikit untuk shop */
+  position: relative;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  max-height: 90vh; /* Tinggikan sedikit */
+  overflow-y: auto; /* Allow scrolling if content is too tall */
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: var(--bg-input); /* Abu-abu muda */
+  color: var(--text-dark); /* Teks gelap */
+  font-family: var(--font-main);
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  line-height: 30px; /* Center 'X' vertically */
+}
+.modal-close-btn:hover {
+  background: #dddddd;
+}
+
+/* Modal: Toko Tanaman */
+.shop-grid {
+  display: grid;
+  /* Atur agar minimal 150px, tapi bisa membesar */
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.shop-card {
+  background-color: #f9f9f9; /* Sedikit abu-abu */
+  color: var(--text-dark);
+  font-family: var(--font-main);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 1rem; /* Kurangi padding sedikit */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  text-align: center; /* Tengahkan teks */
+}
+
+.shop-card img {
+  width: 60px; /* Kecilkan gambar bibit */
+  height: 60px;
+  margin-bottom: 0.5rem;
+  object-fit: contain;
+}
+
+.shop-card h4 {
+  margin: 0.5rem 0 0.25rem 0; /* Rapikan margin judul */
+  color: var(--color-primary-green); /* Gunakan hijau primer */
+  font-size: 1.1rem; /* Kecilkan font judul */
+}
+
+.shop-card p {
+  margin: 0.25rem 0;
+  font-size: 0.85rem; /* Kecilkan font deskripsi */
+}
+
+.shop-buy-btn {
+  background-color: var(--color-primary-green);
+  color: white;
+  border: none;
+  padding: 8px 12px; /* Kecilkan padding tombol */
+  border-radius: 6px; /* Kurangi radius */
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 0.75rem; /* Kurangi margin atas */
+  width: 100%;
+  transition: background-color 0.2s;
+  font-family: var(--font-main);
+  font-size: 0.9rem; /* Kecilkan font tombol */
+}
+.shop-buy-btn:hover {
+  background-color: var(--color-primary-green-hover);
+}
+.shop-buy-btn:disabled {
+  background-color: var(--border-button-disabled);
+  cursor: not-allowed; /* Tambahkan cursor not-allowed */
+}
+
+
+/* Modal: Dapatkan Air (Hanya Tab Beli) */
+/* Hapus styling untuk .modal-tabs, .tab-btn, dll jika tidak dipakai */
+
+/* Konten Tab Beli Air (langsung) */
+/* .tab-content { } */
+.buy-water-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem; /* Beri jarak jika diperlukan */
+}
+
+.buy-water-content p {
+  font-size: 1.1rem;
+  margin: 0;
+}
+.buy-water-content label {
+  margin-right: 0.5rem;
+}
+.buy-water-content input[type="number"] {
+  width: 80px;
+  padding: 8px;
+  border-radius: 5px;
+  border: 1px solid var(--border-light);
+  background-color: var(--bg-input); /* Abu-abu muda */
+  color: var(--text-dark); /* Teks gelap */
+  font-size: 1.1rem;
+  text-align: center;
+}
+.buy-water-total {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+.buy-water-confirm-btn {
+  background-color: var(--color-primary-green);
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 1.1rem;
+  width: 100%;
+  max-width: 300px; /* Batasi lebar tombol beli */
+  font-family: var(--font-main);
+}
+.buy-water-confirm-btn:disabled {
+  background-color: var(--border-button-disabled);
+  cursor: not-allowed;
+}
+.pump-link {
+  font-size: 0.9rem;
+  color: #777; /* Warna link di bg putih */
+  margin-top: 1rem;
+  text-align: center;
+}
+.pump-link a {
+  color: var(--color-primary-green); /* Sesuaikan warna link */
+  text-decoration: none;
+}
+.pump-link a:hover {
+  text-decoration: underline;
+}
+
+/* Modal: Panen Sukses */
+.harvest-success-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.harvest-success-content img {
+  width: 150px;
+  height: 150px;
+  margin-bottom: 1rem;
+}
+.harvest-success-content h2 {
+  color: var(--color-gold-active);
+  margin-bottom: 0.5rem;
+}
+.harvest-success-content p {
+  font-size: 1.2rem;
+  margin-bottom: 1.5rem;
+}
+.harvest-success-content button {
+  background-color: var(--color-gold-active);
+  color: var(--text-dark);
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 1.1rem;
+  font-family: var(--font-main);
+}
+.harvest-success-content button:hover {
+    background-color: #d4af37; /* Gold yang sedikit lebih gelap */
+    color: black;
+}
+
+
+/* Helper Lainnya */
+.error-message {
+  color: #ff6b6b; /* Warna error yang lebih cerah */
+  background-color: #ffe0e0; /* Latar belakang pink muda */
+  border: 1px solid #ff6b6b;
+  padding: 0.75rem;
+  border-radius: 6px;
+  margin: 1rem 0;
+  font-weight: 500; /* Sedikit tebal */
+  font-size: 0.9rem;
+}
+
+
+/* --- 5. Game Dashboard (Tabs) --- */
+.game-dashboard {
+  background-color: var(--bg-dashboard); /* Abu-abu (Tema Final) */
+  border-radius: 12px;
+  padding: 1.5rem;
+  border: 1px solid #777; /* Border dari tema abu-abu */
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dashboard-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid var(--border-light);
+}
+
+.dashboard-tab-btn {
+  padding: 1rem 2rem;
+  background: none;
+  border: none;
+  color: var(--text-tab-inactive); /* Putih pudar (Tema Final) */
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+  border-bottom: 4px solid transparent;
+  transition: all 0.2s;
+  font-family: var(--font-main);
+}
+
+.dashboard-tab-btn.active {
+  color: var(--color-gold-active); /* Emas (Tema Final) */
+  border-bottom-color: var(--color-gold-active);
+}
+
+.dashboard-content {
+  /* (style jika diperlukan) */
+}
+
+/* Helper untuk menyembunyikan tab */
+.hidden { display: none; }
+
+/* --- 6. Plant Bed (Taman Digital) --- */
+.plant-bed-container {
+  /* (style jika diperlukan) */
+}
+
+.plant-grid {
+  display: grid;
+  /* Atur agar minimal 180px, tapi bisa membesar */
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.5rem;
+}
+
+.plant-card-game {
+  background-color: var(--bg-cards); /* Putih */
+  color: var(--text-dark); /* Teks gelap */
+  font-family: var(--font-main);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 1rem; /* Kurangi padding */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.plant-card-game h4 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  font-size: 1.1rem; /* Kecilkan sedikit */
+  color: var(--color-primary-green); /* Hijaukan judul tanaman */
+}
+
+.plant-card-game img {
+  width: 80px; /* Kecilkan gambar tanaman */
+  height: 80px;
+  object-fit: contain;
+  margin-bottom: 0.75rem; /* Kurangi margin */
+}
+
+/* Progress Bar */
+.plant-progress-bar-label {
+  font-size: 0.85rem; /* Kecilkan font label */
+  margin-bottom: 0.25rem; /* Kurangi margin */
+}
+
+.plant-progress-bar-outline {
+  width: 100%;
+  height: 18px; /* Kecilkan tinggi bar */
+  background-color: var(--bg-progress-bar); /* Abu-abu muda */
+  border-radius: 9px; /* Sesuaikan radius */
+  border: 1px solid var(--border-light);
+  overflow: hidden;
+  margin-bottom: 0.75rem; /* Kurangi margin */
+}
+
+.plant-progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4caf50, #81c784);
+  border-radius: 9px;
+  transition: width 0.3s ease;
+}
+
+.plant-action-btn {
+  width: 100%;
+  padding: 10px; /* Kurangi padding tombol */
+  border: none;
+  border-radius: 6px; /* Sesuaikan radius */
+  font-size: 0.9rem; /* Kecilkan font tombol */
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  font-family: var(--font-main);
+}
+
+.plant-action-btn.water {
+  background-color: var(--color-blue-water);
+  color: white;
+}
+.plant-action-btn.water:hover {
+  background-color: var(--color-blue-water-hover);
+}
+
+.plant-action-btn.harvest {
+  background-color: var(--color-gold-active);
+  color: var(--text-dark);
+}
+.plant-action-btn.harvest:hover {
+  background-color: #d4af37; /* Gold yang sedikit lebih gelap */
+  color: black;
+}
+
+.plant-action-btn:disabled {
+  background-color: var(--border-button-disabled);
+  cursor: not-allowed;
+}
+
+/* --- 7. Inventory (Bibit) --- */
+.inventory-container {
+ /* (style jika diperlukan) */
+}
+
+.inventory-grid {
+  display: grid;
+   /* Atur agar minimal 150px */
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1.5rem;
+}
+
+.inventory-card-game {
+  background-color: var(--bg-cards); /* Putih */
+  color: var(--text-dark); /* Teks gelap */
+  font-family: var(--font-main);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 1rem; /* Kurangi padding */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.inventory-card-game h4 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  font-size: 1rem; /* Kecilkan judul bibit */
+}
+
+.inventory-card-game img {
+  width: 60px; /* Kecilkan gambar bibit */
+  height: 60px;
+  object-fit: contain;
+  margin-bottom: 0.25rem;
+  opacity: 0.8;
+}
+
+.inventory-card-game p {
+  font-size: 1.1rem; /* Kecilkan jumlah */
+  font-weight: bold;
+  color: var(--color-gold-active);
+  margin: 0.25rem 0; /* Kurangi margin */
+}
+
+.plant-seed-btn {
+  width: 100%;
+  padding: 10px; /* Kurangi padding */
+  border: none;
+  border-radius: 6px; /* Sesuaikan radius */
+  font-size: 0.9rem; /* Kecilkan font tombol */
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  background-color: var(--color-primary-green);
+  color: white;
+  margin-top: 0.5rem;
+  font-family: var(--font-main);
+}
+.plant-seed-btn:hover {
+  background-color: var(--color-primary-green-hover);
+}
+.plant-seed-btn:disabled {
+  background-color: var(--border-button-disabled);
+  cursor: not-allowed;
+}
+
+/* --- PERBAIKAN TAMPILAN MOBILE --- */
+
+@media (max-width: 768px) {
+
+  /* 1. Perbaiki Header di HP */
+  .header {
+    padding: 0.8rem; /* Kurangi padding header */
+    flex-direction: column; /* Tumpuk logo, stats, wallet */
+    gap: 0.8rem; /* Kurangi jarak */
+  }
+  .header-logo img { height: 60px; width: 60px; } /* Kecilkan logo */
+  .header-logo span { font-size: 2rem; } /* Kecilkan teks GROW */
+  .header-stats { font-size: 1rem; gap: 10px; } /* Kecilkan font stats */
+  .wallet-container { justify-content: center; width: 100%;} /* Tengahkan tombol wallet */
+  .wallet-adapter-button-trigger, .logout-button { font-size: 0.9rem; padding: 8px 12px;} /* Kecilkan tombol */
+
+
+  /* 2. Perbaiki Login Box di HP */
+  .login-box {
+    width: 95%; /* Lebih lebar sedikit */
+    padding: 1rem; /* Kurangi padding */
+    padding-top: 3rem; /* Sesuaikan padding atas */
+    margin-top: 35px; /* Kurangi jarak dari header */
+    box-shadow: 0 0 0 3px var(--border-login-inner),
+                0 0 0 6px var(--border-login-outer); /* Tipiskan border */
+  }
+
+  .login-logo {
+    width: 60px; /* Kecilkan logo lagi */
+    height: 60px;
+  }
+  .login-title { font-size: 1.5rem;}
+  .login-subtitle { font-size: 0.9rem; margin-bottom: 1.5rem;}
+  .login-button-main { font-size: 1.1rem; padding: 10px;}
+  .login-error { font-size: 0.8rem;}
+
+  /* 3. Perbaiki Konten Game di HP */
+  .App-main {
+    padding: 0.8rem; /* Kurangi padding utama */
+  }
+
+  .game-ui-container {
+    gap: 1rem;
+  }
+
+  /* Tombol Aksi Utama di HP */
+  .main-actions {
+      gap: 10px;
+      margin: 1rem 0; /* Sesuaikan margin */
+  }
+  .main-action-btn {
+      padding: 10px 18px; /* Kecilkan padding */
+      font-size: 1rem; /* Kecilkan font */
+  }
+
+
+  /* Modal di HP */
+  .modal-content {
+      width: 95%; /* Lebih lebar sedikit */
+      padding: 1rem; /* Kurangi padding */
+      max-height: 85vh; /* Sedikit lebih tinggi */
+  }
+  .modal-close-btn {
+      top: 10px; right: 10px;
+  }
+  .shop-grid {
+      grid-template-columns: repeat(2, 1fr); /* 2 kolom di HP */
+      gap: 1rem;
+  }
+   .shop-card { padding: 0.8rem; }
+   .shop-card img { width: 50px; height: 50px; }
+   .shop-card h4 { font-size: 1rem; }
+   .shop-card p { font-size: 0.75rem; }
+   .shop-buy-btn { font-size: 0.8rem; padding: 6px 10px; margin-top: 0.5rem;}
+   .buy-water-content { gap: 0.8rem; margin-top: 1rem;} /* Rapikan modal air */
+   .buy-water-content input[type="number"] { width: 60px; font-size: 1rem; }
+
+
+  /* Dashboard di HP */
+  .game-dashboard {
+    padding: 1rem; /* Kurangi padding box game */
+  }
+  .dashboard-tabs { margin-bottom: 1rem; }
+  .dashboard-tab-btn {
+    padding: 0.6rem 0.8rem; /* Kecilkan padding tab */
+    font-size: 0.9rem; /* Kecilkan font tab */
+  }
+
+  /* Buat grid tanaman & inventaris jadi 2 kolom (sudah) */
+  .plant-grid,
+  .inventory-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.8rem; /* Kurangi jarak antar kartu */
+  }
+  .plant-card-game, .inventory-card-game {
+      padding: 0.8rem; /* Kurangi padding kartu */
+  }
+  .plant-card-game img { width: 60px; height: 60px; } /* Kecilkan tanaman */
+  .plant-card-game h4 { font-size: 1rem; }
+  .plant-progress-bar-label { font-size: 0.75rem; }
+  .plant-progress-bar-outline { height: 14px; border-radius: 7px; margin-bottom: 0.5rem; }
+  .plant-progress-bar-fill { border-radius: 7px; }
+  .plant-action-btn { font-size: 0.8rem; padding: 8px; }
+
+  .inventory-card-game img { width: 50px; height: 50px; } /* Kecilkan bibit */
+  .inventory-card-game h4 { font-size: 0.9rem; }
+  .inventory-card-game p { font-size: 1rem; }
+  .plant-seed-btn { font-size: 0.8rem; padding: 8px; }
+
+}
