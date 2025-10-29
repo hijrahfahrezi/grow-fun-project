@@ -1,6 +1,6 @@
-// src/components/PlantBed.jsx - DENGAN TIMER COOLDOWN
+// src/components/PlantBed.jsx - HAPUS ERROR BOX COOLDOWN
 
-import React, { useState, useEffect } from 'react'; // Tambah useEffect
+import React, { useState, useEffect } from 'react';
 import apiClient from '../api';
 import '../App.css'; // Memuat style
 
@@ -22,75 +22,72 @@ const formatTime = (totalSeconds) => {
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = Math.floor(totalSeconds % 60);
-  // PadStart memastikan format selalu 2 digit (misal 05 bukan 5)
   return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 };
 
 function PlantBed({ plants, updateGameState, waterBalance, showHarvestSuccess }) {
   const [loadingId, setLoadingId] = useState(null);
   const [error, setError] = useState(null);
-  // State untuk menyimpan sisa waktu cooldown per tanaman { plantId: remainingSeconds }
   const [cooldownTimers, setCooldownTimers] = useState({});
 
-  // === EFEK UNTUK MENGHITUNG MUNDUR TIMER ===
+  // === EFEK TIMER (Tidak Berubah) ===
   useEffect(() => {
-    // Jalankan interval setiap detik
     const intervalId = setInterval(() => {
       const now = new Date();
       const updatedTimers = {};
-      let needsStateUpdate = false; // Flag jika state perlu diupdate
+      let needsStateUpdate = false;
 
-      // Iterasi melalui setiap tanaman yang ada
       plants.forEach(plant => {
-        // Hanya proses tanaman yang belum siap panen DAN sudah pernah disiram
         if (!plant.is_ready_to_harvest && plant.last_watered_at) {
           const lastWateredDate = new Date(plant.last_watered_at);
-          // Ambil cooldown dari data seed_type, default 1 menit jika tidak ada
           const cooldownMinutes = plant.seed_type.cooldown_minutes || 1;
-          // Hitung waktu kapan cooldown selesai
           const cooldownEnd = new Date(lastWateredDate.getTime() + cooldownMinutes * 60 * 1000);
-          // Hitung sisa detik, pastikan minimal 0
           const remainingSeconds = Math.max(0, Math.floor((cooldownEnd - now) / 1000));
 
-          // Cek apakah nilai timer berubah dari state sebelumnya
           if (remainingSeconds !== (cooldownTimers[plant.id] || 0)) {
               updatedTimers[plant.id] = remainingSeconds;
-              needsStateUpdate = true; // Tandai bahwa state perlu diupdate
+              needsStateUpdate = true;
           } else {
-             // Jika tidak berubah, pertahankan nilai lama agar tidak re-render
              updatedTimers[plant.id] = cooldownTimers[plant.id];
           }
         } else {
-           // Jika siap panen atau belum pernah disiram, pastikan timer 0
            if (cooldownTimers[plant.id] !== 0) {
                updatedTimers[plant.id] = 0;
                needsStateUpdate = true;
            } else {
-               updatedTimers[plant.id] = 0; // Pertahankan 0
+               updatedTimers[plant.id] = 0;
            }
         }
       });
 
-      // Hanya update state jika ada perubahan nilai timer
       if (needsStateUpdate) {
-         // Gunakan callback function untuk update state berdasarkan state sebelumnya
          setCooldownTimers(currentTimers => ({ ...currentTimers, ...updatedTimers }));
       }
+    }, 1000);
 
-    }, 1000); // Interval 1 detik
-
-    // Fungsi cleanup: Hentikan interval saat komponen dibongkar (unmount)
-    // atau saat daftar `plants` berubah (untuk memulai ulang perhitungan)
     return () => clearInterval(intervalId);
-  }, [plants, cooldownTimers]); // Tambahkan cooldownTimers sbg dependensi utk re-run effect jika state berubah
+  }, [plants, cooldownTimers]);
   // === AKHIR EFEK TIMER ===
 
 
   // === LOGIKA AKSI (Handle Water & Harvest) ===
   const handleWater = async (plantId) => {
     setLoadingId(plantId); setError(null);
-    try { const response = await apiClient.post('/game/water/', { plant_id: plantId }); updateGameState(response.data); }
-    catch (err) { setError(err.response?.data?.error || 'Gagal menyiram'); }
+    try {
+      const response = await apiClient.post('/game/water/', { plant_id: plantId });
+      updateGameState(response.data);
+    }
+    catch (err) {
+      // --- PERBAIKAN DI SINI ---
+      const errorMessage = err.response?.data?.error || 'Gagal menyiram';
+      // Hanya tampilkan error JIKA BUKAN error cooldown
+      if (!errorMessage.includes("Cooldown aktif")) {
+          setError(errorMessage);
+      }
+      // Jika errornya "Cooldown aktif", jangan lakukan apa-apa (setError tidak dipanggil).
+      // Timer frontend akan otomatis muncul dan menonaktifkan tombol.
+      // --- AKHIR PERBAIKAN ---
+    }
     finally { setLoadingId(null); }
   };
 
@@ -107,62 +104,65 @@ function PlantBed({ plants, updateGameState, waterBalance, showHarvestSuccess })
 
   return (
     <div className="plant-bed-container">
+      {/* Kotak error ini sekarang tidak akan muncul untuk pesan cooldown */}
       {error && <p className="error-message">{error}</p>}
-      {plants.length === 0 && <p>Anda belum menanam apapun. Tanam bibit dari inventaris!</p>}
 
-      <div className="plant-grid">
-        {plants.map(plant => {
+      {/* Tampilan jika tidak ada tanaman */}
+      {plants.length === 0 && (
+         <div className="empty-state">
+             <img src={plantImg1} alt="No plants" style={{ width: '150px', height: '150px', objectFit: 'contain', opacity: 0.5 }}/>
+             <p>Your garden is empty. Plant a seed from your Inventory!</p>
+         </div>
+      )}
+
+      {/* Tampilkan HANYA tanaman pertama */}
+      {plants.length > 0 && plants.slice(0, 1).map(plant => {
           const maxWater = 5;
           const progressPercent = (plant.water_level / maxWater) * 100;
-          // Ambil sisa waktu cooldown dari state
           const remainingCooldown = cooldownTimers[plant.id] || 0;
           const isOnCooldown = remainingCooldown > 0;
 
           return (
-            <div key={plant.id} className="plant-card-game">
-              <h4>{plant.seed_type.name}</h4>
-              <img src={getPlantImage(plant.seed_type.name)} alt={plant.seed_type.name} />
-
-              <div className="plant-progress-bar-label">
-                Siram: {plant.water_level} / {maxWater} 💧
+            <div key={plant.id} className="plant-display-card single">
+              <img
+                src={getPlantImage(plant.seed_type.name)}
+                alt={plant.seed_type.name}
+                className="plant-image"
+              />
+              <p className="plant-class-text">Class: {plant.seed_type.name}</p>
+              <div className="plant-progress-bar-outline pdf-style">
+                <div
+                  className="plant-progress-bar-fill pdf-style"
+                  style={{ width: `${progressPercent}%` }}
+                ></div>
               </div>
-              <div className="plant-progress-bar-outline">
-                <div className="plant-progress-bar-fill" style={{ width: `${progressPercent}%` }}></div>
-              </div>
 
-              {/* Tampilkan Tombol atau Timer */}
+              {/* Tombol Aksi */}
               {plant.is_ready_to_harvest ? (
-                // Tombol Panen
                 <button
                   className="plant-action-btn harvest"
                   onClick={() => handleHarvest(plant.id, plant.seed_type.name)}
                   disabled={loadingId === plant.id}
                 >
-                  {loadingId === plant.id ? 'Memanen...' : 'PANEN'}
+                  {loadingId === plant.id ? 'Harvesting...' : 'HARVEST'}
                 </button>
               ) : isOnCooldown ? (
-                // Tampilkan Timer Cooldown
-                <button className="plant-action-btn water" disabled={true} style={{backgroundColor: '#aaa', cursor: 'default'}}> {/* Buat tombol abu-abu & non-interaktif */}
+                <button className="water-plant-button pdf-style" disabled={true}>
                   Cooldown: {formatTime(remainingCooldown)}
                 </button>
               ) : (
-                // Tombol Siram (jika tidak cooldown & belum siap panen)
                 <button
-                  className="plant-action-btn water"
+                  className="water-plant-button pdf-style"
                   onClick={() => handleWater(plant.id)}
                   disabled={loadingId === plant.id || waterBalance <= 0}
                 >
-                  {loadingId === plant.id ? 'Menyiram...' : 'Siram (1 💧)'}
+                  {loadingId === plant.id ? 'Watering...' : `WATER THE PLANT (💧)`}
                 </button>
               )}
-              {/* Tampilkan pesan jika air tidak cukup saat TIDAK cooldown */}
-              {!plant.is_ready_to_harvest && !isOnCooldown && waterBalance <= 0 && (
-                  <p style={{fontSize: '0.8rem', color: 'orange', marginTop: '5px', marginBottom: '0'}}>Air tidak cukup!</p>
-              )}
+               {!plant.is_ready_to_harvest && !isOnCooldown && waterBalance <= 0 && ( <p className="no-water-error">No droplets left!</p> )}
             </div>
           );
         })}
-      </div>
     </div>
   );
 }

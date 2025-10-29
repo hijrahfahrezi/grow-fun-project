@@ -1,48 +1,36 @@
-// src/components/GameDashboard.jsx
+// src/components/GameDashboard.jsx - Menampilkan PlantBed ATAU Inventory
 
-import React, { useState } from 'react';
+import React from 'react'; // Hapus useState karena tab dikontrol App
 import PlantBed from './PlantBed.jsx';
 import Inventory from './Inventory.jsx';
-import '../App.css';
+import '../App.css'; // Memuat style utama
 
-function GameDashboard({ gameState, updateGameState }) { // Hapus showHarvestSuccess
-  const [activeTab, setActiveTab] = useState('taman');
+// Terima prop 'activeView' dan 'isPlantActive' dari App.jsx
+function GameDashboard({ gameState, updateGameState, showHarvestSuccess, activeView, isPlantActive }) {
 
   return (
-    <div className="game-dashboard">
-
-      <div className="dashboard-tabs">
-        <button
-          className={`dashboard-tab-btn ${activeTab === 'taman' ? 'active' : ''}`}
-          onClick={() => setActiveTab('taman')}
-        >
-          Taman Anda
-        </button>
-        <button
-          className={`dashboard-tab-btn ${activeTab === 'inventaris' ? 'active' : ''}`}
-          onClick={() => setActiveTab('inventaris')}
-        >
-          Inventaris Bibit
-        </button>
+    // Hapus div container .game-dashboard, .dashboard-tabs, .dashboard-content
+    // Langsung render konten PlantBed atau Inventory berdasarkan activeView
+    <>
+      {/* Tampilkan Taman (PlantBed) jika activeView='plants' */}
+      <div className={`tab-pane ${activeView !== 'plants' ? 'hidden' : ''}`}>
+        <PlantBed
+          plants={gameState.plants} // Akan selalu array (kosong atau berisi 1)
+          updateGameState={updateGameState}
+          waterBalance={gameState.profile.water_balance}
+          showHarvestSuccess={showHarvestSuccess} // Teruskan prop modal panen
+        />
       </div>
 
-      <div className="dashboard-content">
-        <div className={`tab-pane ${activeTab !== 'taman' ? 'hidden' : ''}`}>
-          <PlantBed
-            plants={gameState.plants}
-            updateGameState={updateGameState}
-            waterBalance={gameState.profile.water_balance}
-            // Hapus prop showHarvestSuccess
-          />
-        </div>
-        <div className={`tab-pane ${activeTab !== 'inventaris' ? 'hidden' : ''}`}>
-          <Inventory
-            inventory={gameState.inventory}
-            updateGameState={updateGameState}
-          />
-        </div>
+      {/* Tampilkan Inventaris jika activeView='inventory' */}
+      <div className={`tab-pane ${activeView !== 'inventory' ? 'hidden' : ''}`}>
+        <Inventory
+          inventory={gameState.inventory}
+          updateGameState={updateGameState}
+          isPlantActive={isPlantActive} // Kirim status tanaman aktif ke Inventory
+        />
       </div>
-    </div>
+    </>
   );
 }
 
