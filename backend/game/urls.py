@@ -6,7 +6,8 @@ from .views import (
     VerifyPurchaseView,
     PlantSeedView,
     WaterPlantView,
-    HarvestPlantView
+    HarvestPlantView,
+    BurnProgressView  # <-- Impor view baru
 )
 from rest_framework_simplejwt.views import TokenRefreshView
 
@@ -25,4 +26,7 @@ urlpatterns = [
     
     # Shop
     path('shop/verify-purchase/', VerifyPurchaseView.as_view(), name='verify_purchase'),
+
+    # --- URL BARU UNTUK BURN PROGRESS ---
+    path('burn-progress/', BurnProgressView.as_view(), name='burn_progress'),
 ]

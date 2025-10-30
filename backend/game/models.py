@@ -13,12 +13,13 @@ class Profile(models.Model):
 class SeedType(models.Model):
     NAME_CHOICES = [ ('Normal', 'Normal'), ('Rare', 'Rare'), ('Epic', 'Epic'), ]
     name = models.CharField(max_length=10, choices=NAME_CHOICES, unique=True)
-    # Harga beli (unit terkecil, sesuaikan dengan desimal token)
+    # Harga beli (unit terkecil - 0 desimal)
     price_in_grow = models.PositiveBigIntegerField()
-    # Reward panen (unit terkecil, sesuaikan dengan desimal token)
+    # Reward panen (unit terkecil - 0 desimal)
     harvest_reward_in_grow = models.PositiveBigIntegerField()
     # Cooldown antar siraman dalam menit
     cooldown_minutes = models.PositiveSmallIntegerField(default=1)
+    
     def __str__(self): return self.name
 
 class UserPlant(models.Model):
@@ -46,8 +47,6 @@ class UserPlant(models.Model):
 
         # 2. Cek apakah level air sudah maksimal (sebelum cek cooldown)
         if self.water_level >= 5:
-             # Seharusnya ini tidak terjadi jika is_ready_to_harvest = True,
-             # tapi tambahkan sebagai pengaman
             self.is_ready_to_harvest = True
             self.save() # Update status jika terlewat
             return False, "Tanaman sudah siap panen (level air maksimal)."
@@ -88,6 +87,39 @@ class UserSeedInventory(models.Model):
     quantity = models.PositiveIntegerField(default=1)
     class Meta: unique_together = ('owner', 'seed_type')
     def __str__(self): return f"{self.owner.wallet_address} - {self.quantity}x {self.seed_type.name}"
+
+# --- MODEL BARU UNTUK MELACAK BURN ---
+class GameStats(models.Model):
+    """
+    Model Singleton (hanya 1 baris, pk=1) untuk melacak statistik global.
+    """
+    total_grow_spent = models.PositiveBigIntegerField(default=0, help_text="Total GROW spent by all users on seeds and water (in smallest unit)")
+    burn_target = models.PositiveBigIntegerField(default=10000000, help_text="Target spend required to trigger next burn (10 Million GROW)")
+    burn_amount = models.PositiveBigIntegerField(default=5000000, help_text="Amount to burn when target is reached (5 Million GROW)")
+
+    def __str__(self):
+        return f"Total Spent: {self.total_grow_spent} / Target: {self.burn_target}"
+
+    def save(self, *args, **kwargs):
+        # Pastikan hanya ada satu instance (pk=1)
+        self.pk = 1
+        super(GameStats, self).save(*args, **kwargs)
+
+    def add_spend(self, amount):
+        self.total_grow_spent += amount
+        self.save()
+        return self.check_target()
+
+    def check_target(self):
+        """Cek apakah target burn tercapai. Mengembalikan True jika ya."""
+        if self.total_grow_spent >= self.burn_target:
+            # Lakukan reset progress
+            self.total_grow_spent = self.total_grow_spent - self.burn_target # Kurangi target
+            self.save()
+            return True # Target tercapai!
+        return False
+# ------------------------------------
+
 
 # Model SocialTask & UserTaskCompletion tidak digunakan tapi dibiarkan ada
 class SocialTask(models.Model):

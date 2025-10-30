@@ -4,35 +4,35 @@
 :root {
   --font-main: 'Poppins', sans-serif;
   /* --- PALET WARNA BARU --- */
-  --color-green-light: #427953; /* Hijau muda utama (digunakan untuk body/bg?) */
-  --color-green-dark: #0c3318;  /* Hijau tua utama (header, sidebar) */
-  --color-text-on-dark: #f0f0f0; /* Teks terang di bg gelap */
-  --color-text-on-light: #0c3318; /* Teks gelap di bg terang */
-  --color-accent-gold: #E3CC78; /* Emas untuk aksen */
-  --color-accent-gold-darker: #cfa750; /* Emas lebih tua */
-  --color-accent-blue: #6bb9d7; /* Biru tombol siram */
+  --color-green-light: #427953;
+  --color-green-dark: #0c3318;
+  --color-text-on-dark: #f0f0f0;
+  --color-text-on-light: #0c3318;
+  --color-accent-gold: #E3CC78;
+  --color-accent-gold-darker: #cfa750;
+  --color-accent-blue: #6bb9d7;
   --color-accent-blue-hover: #8cd0e8;
-  --color-progress-fill: #6db977; /* Progress bar */
-  --color-progress-bg: rgba(12, 51, 24, 0.2); /* BG Progress transparan */
+  --color-progress-fill: #6db977;
+  --color-progress-bg: rgba(12, 51, 24, 0.2);
   --color-disabled: #888888;
   --color-error-bg: #ffe0e0;
   --color-error-text: #c93a3a;
   --color-error-border: #ffbaba;
 
   /* Backgrounds */
-  --bg-body: var(--color-green-light); /* Ganti ke hijau muda */
-  --bg-sidebar: rgba(12, 51, 24, 0.8); /* Hijau tua semi-transparan */
-  --bg-card: rgba(255, 255, 255, 0.1); /* Kartu semi-transparan */
-  --bg-modal: rgba(255, 255, 255, 0.98); /* Modal hampir solid putih */
-  --bg-landing-header: rgba(12, 51, 24, 0.6); /* Header landing transparan */
+  --bg-body: var(--color-green-light);
+  --bg-sidebar: rgba(12, 51, 24, 0.8);
+  --bg-card: rgba(255, 255, 255, 0.1);
+  --bg-modal: rgba(255, 255, 255, 0.98);
+  --bg-landing-header: rgba(12, 51, 24, 0.6);
 
   /* Borders */
   --border-card: rgba(255, 255, 255, 0.3);
-  --border-sidebar: rgba(12, 51, 24, 0.7); /* Pertegas border sidebar */
+  --border-sidebar: rgba(12, 51, 24, 0.7);
   --border-button-disabled: rgba(170, 170, 170, 0.4);
 
   /* Opacity */
-  --opacity-button: 0.85; /* Opacity dasar tombol */
+  --opacity-button: 0.85;
   --opacity-button-hover: 1;
   --opacity-button-active: 0.9;
   --opacity-button-disabled: 0.5;
@@ -41,8 +41,8 @@
 body {
   margin: 0;
   font-family: var(--font-main);
-  background-color: var(--bg-body); /* Latar hijau utama */
-  color: var(--color-text-on-dark); /* Default teks terang */
+  background-color: var(--bg-body);
+  color: var(--color-text-on-dark);
   font-size: 16px;
   line-height: 1.5;
   background-image: url('./assets/leaves_background.png'); /* GANTI JIKA PERLU */
@@ -65,7 +65,6 @@ body {
 .landing-header-logo span { font-size: 1.5rem; font-weight: 700; }
 
 .header-btn { padding: 10px 20px !important; border-radius: 5px !important; font-family: var(--font-main) !important; font-size: 1rem !important; font-weight: 700 !important; cursor: pointer; text-decoration: none; border: none; transition: all 0.2s ease !important; box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important; }
-/* --- OPACITY TOMBOL --- */
 .landing-connect-btn.header-btn, .landing-buy-btn.header-btn { background-color: rgba(66, 121, 83, var(--opacity-button)) !important; color: var(--color-text-on-dark) !important; }
 .header-btn:hover { background-color: rgba(118, 185, 102, var(--opacity-button-hover)) !important; transform: translateY(-2px); opacity: var(--opacity-button-hover); }
 
@@ -75,11 +74,11 @@ body {
 .landing-buttons { display: flex; gap: 1rem; justify-content: center; }
 
 .grow-bag-btn { padding: 15px 35px; border-radius: 50px; font-family: var(--font-main); font-size: 1.3rem; font-weight: 700; cursor: pointer; text-decoration: none; border: 2px solid rgba(255, 255, 255, 0.4); transition: all 0.2s ease; min-width: 300px; box-shadow: 0 5px 10px rgba(0,0,0,0.2);
-  /* --- OPACITY TOMBOL --- */
   background: linear-gradient(180deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.03) 100%); color: var(--color-text-on-dark); backdrop-filter: blur(3px); opacity: var(--opacity-button); }
 .grow-bag-btn:hover { background: linear-gradient(180deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.08) 100%); transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.3); opacity: var(--opacity-button-hover); }
 .grow-bag-btn:disabled { background-color: rgba(170, 170, 170, 0.4); cursor: not-allowed; opacity: var(--opacity-button-disabled); box-shadow: none; transform: none; border-color: rgba(170, 170, 170, 0.3);}
 
+.grow-bag-btn .highlight-grow { color: #FFD700; text-shadow: 0 0 5px rgba(255, 215, 0, 0.7); }
 .landing-error { color: var(--color-error-text); background-color: var(--color-error-bg); border: 1px solid var(--color-error-border); padding: 0.75rem 1rem; border-radius: 6px; margin-top: 1.5rem; max-width: 400px; font-size: 0.9rem; font-weight: 500; }
 
 
@@ -93,83 +92,127 @@ body {
 .game-header-stats span { display: flex; align-items: center; gap: 5px; }
 .game-header-actions { display: flex; align-items: center; gap: 10px; }
 
-/* --- ICON TOKEN DI HEADER --- */
-.header-token-icon {
-  width: 24px;
-  height: 24px;
-  margin-right: 2px;
-}
-/* --------------------------- */
+.header-token-icon { width: 24px; height: 24px; margin-right: 2px; }
 
 .game-logout-btn { background-color: rgba(227, 204, 120, var(--opacity-button)); color: var(--color-green-dark); border: 1px solid var(--color-accent-gold-darker); padding: 8px 15px; border-radius: 5px; font-weight: 700; cursor: pointer; transition: background-color 0.2s, opacity 0.2s; font-family: var(--font-main); font-size: 0.9rem; opacity: var(--opacity-button); }
 .game-logout-btn:hover { background-color: rgba(227, 204, 120, var(--opacity-button-hover)); opacity: var(--opacity-button-hover); }
 
-.game-header-actions .wallet-adapter-button-trigger { /* --- OPACITY TOMBOL --- */ background-color: rgba(66, 121, 83, var(--opacity-button)) !important; border: none !important; font-size: 0.9rem !important; padding: 8px 15px !important; color: var(--color-text-on-dark) !important; border-radius: 5px !important; opacity: var(--opacity-button); }
+.game-header-actions .wallet-adapter-button-trigger { background-color: rgba(66, 121, 83, var(--opacity-button)) !important; border: none !important; font-size: 0.9rem !important; padding: 8px 15px !important; color: var(--color-text-on-dark) !important; border-radius: 5px !important; opacity: var(--opacity-button); }
 .game-header-actions .wallet-adapter-button-trigger:hover { background-color: rgba(118, 185, 102, var(--opacity-button-hover)) !important; opacity: var(--opacity-button-hover); }
 
 /* Layout Konten Game */
 .game-content { display: flex; flex-grow: 1; }
-.sidebar-store { background-color: var(--bg-sidebar); width: 250px; padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; border-right: 2px solid var(--border-sidebar); flex-shrink: 0; backdrop-filter: blur(8px); } /* Tambah backdrop */
+.sidebar-store { background-color: var(--bg-sidebar); width: 250px; padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; border-right: 2px solid var(--border-sidebar); flex-shrink: 0; backdrop-filter: blur(8px); }
 .sidebar-store h4 { color: var(--color-accent-gold); font-size: 1.3rem; text-align: center; margin-bottom: 1rem; border-bottom: 1px solid rgba(227, 204, 120, 0.5); padding-bottom: 0.8rem; display: flex; justify-content: center; align-items: center; gap: 8px; }
-.sidebar-icon { color: #c2d773; font-weight: bold; } /* Ikon Y */
+.sidebar-icon { color: #c2d773; font-weight: bold; }
 
-.store-button { /* --- OPACITY TOMBOL --- */ background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--color-text-on-dark); padding: 12px 15px; border-radius: 8px; font-family: var(--font-main); font-size: 1rem; font-weight: 500; text-align: center; cursor: pointer; transition: all 0.2s ease; width: 100%; backdrop-filter: blur(2px); opacity: var(--opacity-button); }
+.store-button { background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--color-text-on-dark); padding: 12px 15px; border-radius: 8px; font-family: var(--font-main); font-size: 1rem; font-weight: 500; text-align: center; cursor: pointer; transition: all 0.2s ease; width: 100%; backdrop-filter: blur(2px); opacity: var(--opacity-button); }
 .store-button:hover { background-color: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.25); opacity: var(--opacity-button-hover);}
-.store-button.active { /* --- OPACITY TOMBOL --- */ background: rgba(194, 215, 115, 0.85); color: var(--text-sidebar-active); font-weight: 700; border-color: rgba(62, 90, 53, 0.4); opacity: var(--opacity-button-active);}
-/* Hapus tombol My Garden secara spesifik jika masih ada */
-.store-button[style*="margin-top: auto"] { display: none !important; }
+.store-button.active { background: rgba(194, 215, 115, 0.85); color: var(--text-sidebar-active); font-weight: 700; border-color: rgba(62, 90, 53, 0.4); opacity: var(--opacity-button-active);}
+
+/* --- STYLE BURN PROGRESS BAR --- */
+.burn-progress-container {
+  margin-top: auto; /* Mendorong ke bagian bawah sidebar */
+  padding-top: 1.5rem; /* Jarak dari tombol inventory */
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.burn-progress-container h5 {
+  color: var(--color-accent-gold);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+  margin: 0 0 0.5rem 0;
+  text-transform: uppercase;
+}
+.burn-progress-bar-outline {
+  width: 100%;
+  height: 15px;
+  background-color: var(--color-progress-bg); /* Latar transparan */
+  border-radius: 15px;
+  border: 1px solid rgba(12, 51, 24, 0.5);
+  overflow: hidden;
+}
+.burn-progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-accent-gold-darker), var(--color-accent-gold)); /* Gradient Emas */
+  border-radius: 15px;
+  transition: width 0.5s ease-in-out;
+  box-shadow: 0 0 5px rgba(227, 204, 120, 0.5); /* Efek glow emas */
+}
+.burn-progress-text {
+  color: var(--color-text-on-dark);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-align: center;
+  margin: 0.5rem 0 0 0;
+}
+.burn-progress-subtext {
+  color: rgba(240, 240, 240, 0.6);
+  font-size: 0.75rem;
+  text-align: center;
+  margin: 0;
+}
+/* --- AKHIR STYLE BURN PROGRESS --- */
+
 
 .main-game-area { flex-grow: 1; padding: 2rem; overflow-y: auto; display: flex; justify-content: center; align-items: flex-start; }
-
-/* Empty state */
 .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; color: rgba(255, 255, 255, 0.7); text-align: center; width: 100%; }
 .empty-state p { font-size: 1.1rem; font-weight: 500; margin-top: 1rem; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
 
 /* Plant Bed (Screenshot 2) */
-.plant-bed-container { width: 100%; display: flex; justify-content: center; } /* Tengahkan kontainer */
-.plant-display-grid { width: 100%; display: flex; justify-content: center; } /* Hanya untuk 1 plant */
+.plant-bed-container { width: 100%; display: flex; justify-content: center; }
+.plant-display-grid { width: 100%; display: flex; justify-content: center; }
 
-.plant-display-card.single { background-color: transparent; backdrop-filter: none; border: none; box-shadow: none; color: var(--color-text-on-dark); padding: 1.5rem 0; display: flex; flex-direction: column; align-items: center; max-width: 350px; width: 100%; }
-.plant-image { width: 200px; height: 200px; object-fit: contain; margin-bottom: 1rem; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3)); /* Efek bayangan */ }
-.plant-class-text { font-size: 1.2rem; font-weight: 500; margin: 0.5rem 0; color: #f0f0f0; text-shadow: 1px 1px 2px rgba(0,0,0,0.4);}
+.plant-display-card.single { background-color: transparent; backdrop-filter: none; border: none; box-shadow: none; color: var(--color-text-on-dark); padding: 1.5rem 0; display: flex; flex-direction: column; align-items: center; max-width: 400px; /* Perbesar max-width */ width: 100%; }
 
+/* --- PERBESAR GAMBAR TANAMAN --- */
+.plant-image {
+  width: 500px; /* Ukuran baru (dari 200px) */
+  height: 500px; /* Ukuran baru (dari 200px) */
+  object-fit: contain;
+  margin-bottom: 0.1rem;
+  filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3)); /* Bayangan lebih besar */
+}
+/* ------------------------------- */
+
+.plant-class-text { font-size: 1.2rem; font-weight: 500; margin: 0.1rem 0; color: #f0f0f0; text-shadow: 1px 1px 2px rgba(0,0,0,0.4);}
 .plant-progress-bar-outline.pdf-style { width: 90%; height: 20px; background-color: var(--color-progress-bg); border-radius: 10px; border: 1px solid rgba(12, 51, 24, 0.3); overflow: hidden; margin: 0.8rem 0 1.5rem 0; box-shadow: inset 0 1px 3px rgba(0,0,0,0.2); }
 .plant-progress-bar-fill.pdf-style { height: 100%; background: var(--color-progress-fill); border-radius: 10px; transition: width 0.3s ease; }
 
 .water-plant-button.pdf-style { width: 100%; padding: 15px; border: none; border-radius: 50px; font-size: 1.2rem; font-weight: 700; cursor: pointer; transition: all 0.2s ease; font-family: var(--font-main);
-  /* --- OPACITY TOMBOL --- */ background: linear-gradient(180deg, rgba(107, 185, 215, var(--opacity-button)) 0%, rgba(90, 169, 199, var(--opacity-button)) 100%); color: white; text-transform: uppercase; box-shadow: 0 4px 8px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; gap: 8px; opacity: var(--opacity-button); }
+  background: linear-gradient(180deg, rgba(107, 185, 215, var(--opacity-button)) 0%, rgba(90, 169, 199, var(--opacity-button)) 100%); color: white; text-transform: uppercase; box-shadow: 0 4px 8px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; gap: 8px; opacity: var(--opacity-button); }
 .water-plant-button.pdf-style:hover { background: linear-gradient(180deg, rgba(140, 208, 232, var(--opacity-button-hover)) 0%, rgba(123, 193, 221, var(--opacity-button-hover)) 100%); transform: translateY(-2px); opacity: var(--opacity-button-hover); }
 .water-plant-button.pdf-style:disabled { background: rgba(170, 170, 170, 0.4); color: #eee; cursor: default; box-shadow: none; transform: none; opacity: var(--opacity-button-disabled); }
 
 .plant-action-btn.harvest { width: 100%; padding: 15px; border: none; border-radius: 50px; font-size: 1.2rem; font-weight: 700; cursor: pointer; transition: all 0.2s ease; font-family: var(--font-main);
-  /* --- OPACITY TOMBOL --- */ background: linear-gradient(180deg, rgba(227, 204, 120, var(--opacity-button)) 0%, rgba(212, 175, 55, var(--opacity-button)) 100%); color: var(--color-green-dark); text-transform: uppercase; box-shadow: 0 4px 8px rgba(0,0,0,0.2); opacity: var(--opacity-button); }
+  background: linear-gradient(180deg, rgba(227, 204, 120, var(--opacity-button)) 0%, rgba(212, 175, 55, var(--opacity-button)) 100%); color: var(--color-green-dark); text-transform: uppercase; box-shadow: 0 4px 8px rgba(0,0,0,0.2); opacity: var(--opacity-button); }
 .plant-action-btn.harvest:hover { background: linear-gradient(180deg, rgba(240, 224, 160, var(--opacity-button-hover)) 0%, rgba(227, 204, 120, var(--opacity-button-hover)) 100%); transform: translateY(-2px); opacity: var(--opacity-button-hover); }
 .plant-action-btn.harvest:disabled { background: rgba(170, 170, 170, 0.4); cursor: not-allowed; box-shadow: none; transform: none; opacity: var(--opacity-button-disabled); }
 
 .no-water-error { font-size: 0.9rem; color: #ffd1d1; margin-top: 10px; font-weight: 500; text-shadow: 1px 1px 1px rgba(0,0,0,0.3);}
 
 /* Inventory (di Modal) */
-.inventory-container.modal-inventory { padding: 0; box-shadow: none; } /* Reset style container jika di modal */
+.inventory-container.modal-inventory { padding: 0; box-shadow: none; }
 .inventory-display-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; }
-.inventory-display-card { background-color: #f8f8f8; color: var(--text-dark); border: 1px solid var(--border-light); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; align-items: center; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); /* Bayangan lebih halus */ }
+.inventory-display-card { background-color: #f8f8f8; color: var(--text-dark); border: 1px solid var(--border-light); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; align-items: center; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
 .inventory-seed-image { width: 50px; height: 50px; object-fit: contain; margin-bottom: 0.5rem; opacity: 0.9; }
 .inventory-seed-name { font-size: 0.9rem; font-weight: 500; margin: 0.25rem 0; color: var(--text-dark); }
 .inventory-seed-quantity { font-size: 1rem; font-weight: 700; color: var(--color-accent-gold-darker); margin: 0.25rem 0 0.75rem 0; }
 .plant-seed-button.pdf-style { width: 100%; padding: 8px; border: none; border-radius: 6px; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: background-color 0.2s, opacity 0.2s; font-family: var(--font-main);
-  /* --- OPACITY TOMBOL --- */ background: linear-gradient(180deg, rgba(66, 121, 83, var(--opacity-button)) 0%, rgba(12, 51, 24, var(--opacity-button)) 100%); color: white; text-transform: uppercase; box-shadow: 0 3px 5px rgba(0,0,0,0.1); opacity: var(--opacity-button); }
+  background: linear-gradient(180deg, rgba(66, 121, 83, var(--opacity-button)) 0%, rgba(12, 51, 24, var(--opacity-button)) 100%); color: white; text-transform: uppercase; box-shadow: 0 3px 5px rgba(0,0,0,0.1); opacity: var(--opacity-button); }
 .plant-seed-button.pdf-style:hover { background: linear-gradient(180deg, rgba(118, 185, 102, var(--opacity-button-hover)) 0%, rgba(66, 121, 83, var(--opacity-button-hover)) 100%); opacity: var(--opacity-button-hover); }
 .plant-seed-button.pdf-style:disabled { background: rgba(170, 170, 170, 0.4); cursor: not-allowed; box-shadow: none; opacity: var(--opacity-button-disabled); }
 
 
 /* --- MODAL Styling --- */
 .modal-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(12, 51, 24, 0.85); display: flex; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(8px); }
-.modal-content { background-color: var(--bg-modal); color: var(--color-green-dark); /* Teks modal jadi hijau tua */ font-family: var(--font-main); padding: 2rem; border-radius: 12px; border: 2px solid var(--color-accent-gold); width: 90%; max-width: 550px; position: relative; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); max-height: 90vh; overflow-y: auto; }
+.modal-content { background-color: var(--bg-modal); color: var(--color-text-on-light); /* Teks modal jadi hijau tua */ font-family: var(--font-main); padding: 2rem; border-radius: 12px; border: 2px solid var(--color-accent-gold); width: 90%; max-width: 550px; position: relative; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); max-height: 90vh; overflow-y: auto; }
 .modal-close-btn { position: absolute; top: 15px; right: 15px; background: transparent; /* Hapus background */ color: #555; /* Warna X */ font-family: var(--font-main); border: none; border-radius: 50%; width: 30px; height: 30px; font-size: 1.2rem; font-weight: bold; cursor: pointer; transition: all 0.2s ease; line-height: 30px; display: flex; justify-content: center; align-items: center; z-index: 1001; box-shadow: none; outline: none; }
 .modal-close-btn:hover { background: rgba(0, 0, 0, 0.1); color: #000; }
 .modal-close-btn:active, .modal-close-btn:focus { background: transparent; outline: none; box-shadow: none; }
 
 .modal-content h3 { color: var(--color-green-dark); text-align: center; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 1px solid #eee; padding-bottom: 0.8rem; }
-.shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; margin-top: 1.5rem; } /* Kecilkan minmax & gap */
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
 .shop-card { background-color: #f9f9f8; color: var(--text-dark); font-family: var(--font-main); border: 1px solid var(--border-light); border-radius: 8px; padding: 0.8rem; display: flex; flex-direction: column; align-items: center; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); text-align: center; }
 .shop-card img { width: 50px; height: 50px; margin-bottom: 0.5rem; object-fit: contain; }
 .shop-card h4 { margin: 0.5rem 0 0.25rem 0; color: var(--color-green-light); font-size: 1rem; }
@@ -201,7 +244,7 @@ body {
 .error-message { color: var(--color-error-text); background-color: var(--color-error-bg); border: 1px solid var(--color-error-border); padding: 0.75rem; border-radius: 6px; margin: 1rem 0; font-weight: 500; font-size: 0.9rem; }
 
 
-/* --- Responsive (Mobile) --- */
+/* --- PERBAIKAN RESPONSIVE (MOBILE) --- */
 @media (max-width: 768px) {
   /* Header Landing */
   .landing-header { padding: 0.8rem 1rem; flex-direction: column; gap: 0.8rem;}
@@ -221,21 +264,49 @@ body {
   .game-logout-btn, .game-header-actions .wallet-adapter-button-trigger { font-size: 0.8rem !important; padding: 6px 10px !important;}
 
   /* Layout Konten */
-  .game-content { flex-direction: column; }
+  .game-content { flex-direction: column; } /* Tumpuk sidebar & main */
+  
+  /* --- PERBAIKAN SIDEBAR MOBILE --- */
   .sidebar-store {
-      width: 100%; flex-direction: row; overflow-x: auto; padding: 0.5rem;
-      border-right: none; border-bottom: 2px solid var(--border-sidebar); justify-content: flex-start;
-      gap: 0.5rem; backdrop-filter: none; /* Hapus blur di HP jika berat */
+      width: 100%;
+      padding: 1rem 0.8rem; /* Beri padding vertikal */
+      border-right: none;
+      border-bottom: 2px solid var(--border-sidebar);
+      flex-direction: column; /* Buat sidebar STACK vertikal */
+      backdrop-filter: none;
+      gap: 0.8rem; /* Jarak antar tombol (vertikal) */
   }
-  .sidebar-store h4 { display: none; }
-  .store-button { width: auto; padding: 8px 10px; font-size: 0.85rem; flex-shrink: 0; }
+  .sidebar-store h4 {
+      display: flex; /* Tampilkan kembali judul "STORE" */
+      margin-bottom: 1rem;
+  }
+  .store-button {
+      width: 100%; /* Buat tombol full width */
+      padding: 10px 15px; /* Sesuaikan padding */
+      font-size: 1rem; /* Kembalikan font size */
+      /* Hapus flex-shrink & width: auto */
+  }
+  .burn-progress-container {
+      display: block; /* Tampilkan burn container */
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  /* --- AKHIR PERBAIKAN SIDEBAR MOBILE --- */
 
   .main-game-area { padding: 1rem; }
 
   /* Grid di HP */
   .plant-display-grid { grid-template-columns: 1fr; }
   .plant-display-card.single { max-width: 100%; padding: 1rem;}
-  .plant-image { width: 120px; height: 120px;} /* Ukuran tetap di HP */
+  
+  /* --- PERBESAR GAMBAR TANAMAN (HP) --- */
+  .plant-image { 
+      width: 220px; /* Ukuran baru (dari 120px) */
+      height: 220px; /* Ukuran baru (dari 120px) */
+  }
+  /* ------------------------------------ */
+  
   .inventory-display-grid { grid-template-columns: repeat(2, 1fr); gap: 0.8rem; }
   .inventory-display-card { padding: 0.8rem; }
   .inventory-seed-image { width: 50px; height: 50px; }

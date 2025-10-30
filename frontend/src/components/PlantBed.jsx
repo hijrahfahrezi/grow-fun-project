@@ -1,20 +1,40 @@
-// src/components/PlantBed.jsx - HAPUS ERROR BOX COOLDOWN
+// src/components/PlantBed.jsx - PERBAIKAN LOGIKA DOUBLE-CLICK HARVEST
 
 import React, { useState, useEffect } from 'react';
 import apiClient from '../api';
 import '../App.css'; // Memuat style
 
 // Import gambar tanaman
-import plantImg1 from '../assets/plant_level_1.png';
-import plantImg2 from '../assets/plant_level_2.png';
-import plantImg3 from '../assets/plant_level_3.png';
+import normalImg0 from '../assets/normal_0.png';
+import normalImg1 from '../assets/normal_1.png';
+import normalImg2 from '../assets/normal_2.png';
+import normalImg3 from '../assets/normal_3.png';
+import normalImg4 from '../assets/normal_4.png';
+import rareImg0 from '../assets/rare_0.png';
+import rareImg1 from '../assets/rare_1.png';
+import rareImg2 from '../assets/rare_2.png';
+import rareImg3 from '../assets/rare_3.png';
+import rareImg4 from '../assets/rare_4.png';
+import epicImg0 from '../assets/epic_0.png';
+import epicImg1 from '../assets/epic_1.png';
+import epicImg2 from '../assets/epic_2.png';
+import epicImg3 from '../assets/epic_3.png';
+import epicImg4 from '../assets/epic_4.png';
 
+// MAP GAMBAR BARU (Menggunakan Array)
 const plantImageMap = {
-  'Normal': plantImg1,
-  'Rare': plantImg2,
-  'Epic': plantImg3,
+  'Normal': [normalImg0, normalImg1, normalImg2, normalImg3, normalImg4],
+  'Rare': [rareImg0, rareImg1, rareImg2, rareImg3, rareImg4],
+  'Epic': [epicImg0, epicImg1, epicImg2, epicImg3, epicImg4]
 };
-const getPlantImage = (seedName) => plantImageMap[seedName] || plantImg1;
+
+// HELPER GAMBAR BARU (Menerima level)
+const getPlantImage = (seedName, waterLevel) => {
+  const images = plantImageMap[seedName];
+  if (!images) { return normalImg0; } // Fallback
+  const index = Math.min(waterLevel, 4); // Batasi index maksimal di 4
+  return images[index] || images[0]; // Fallback
+};
 
 // Helper untuk format waktu (HH:MM:SS)
 const formatTime = (totalSeconds) => {
@@ -70,47 +90,51 @@ function PlantBed({ plants, updateGameState, waterBalance, showHarvestSuccess })
   // === AKHIR EFEK TIMER ===
 
 
-  // === LOGIKA AKSI (Handle Water & Harvest) ===
+  // === LOGIKA AKSI ===
   const handleWater = async (plantId) => {
     setLoadingId(plantId); setError(null);
-    try {
-      const response = await apiClient.post('/game/water/', { plant_id: plantId });
-      updateGameState(response.data);
+    try { 
+      const response = await apiClient.post('/game/water/', { plant_id: plantId }); 
+      updateGameState(response.data); 
     }
-    catch (err) {
-      // --- PERBAIKAN DI SINI ---
+    catch (err) { 
       const errorMessage = err.response?.data?.error || 'Gagal menyiram';
-      // Hanya tampilkan error JIKA BUKAN error cooldown
-      if (!errorMessage.includes("Cooldown aktif")) {
-          setError(errorMessage);
+      if (!errorMessage.includes("Cooldown aktif")) { 
+          setError(errorMessage); 
       }
-      // Jika errornya "Cooldown aktif", jangan lakukan apa-apa (setError tidak dipanggil).
-      // Timer frontend akan otomatis muncul dan menonaktifkan tombol.
-      // --- AKHIR PERBAIKAN ---
     }
     finally { setLoadingId(null); }
   };
 
   const handleHarvest = async (plantId, seedName) => {
-    setLoadingId(plantId); setError(null);
+    setLoadingId(plantId); // 1. Set loading (tombol nonaktif)
+    setError(null);
     try {
       const response = await apiClient.post('/game/harvest/', { plant_id: plantId });
-      updateGameState(response.data);
-      showHarvestSuccess(seedName); // Panggil modal sukses
-    } catch (err) { setError(err.response?.data?.error || 'Gagal panen'); }
-    finally { setLoadingId(null); }
+      updateGameState(response.data); // 2. Update state (akan menghapus tanaman)
+      showHarvestSuccess(seedName); // 3. Tampilkan modal
+      // 4. JANGAN panggil setLoadingId(null) di sini.
+      // Biarkan tombol nonaktif. Tombol akan hilang saat komponen re-render.
+    } catch (err) { 
+      setError(err.response?.data?.error || 'Gagal panen');
+      // --- PERBAIKAN DI SINI ---
+      // 5. HANYA re-enable tombol jika panen GAGAL
+      setLoadingId(null); 
+      // --- AKHIR PERBAIKAN ---
+    }
+    // 6. Hapus 'finally' block atau biarkan kosong
+    // finally { setLoadingId(null); } // <--- BARIS INI YANG DIHAPUS/DIPINDAH
   };
   // === AKHIR LOGIKA AKSI ===
 
   return (
     <div className="plant-bed-container">
-      {/* Kotak error ini sekarang tidak akan muncul untuk pesan cooldown */}
       {error && <p className="error-message">{error}</p>}
 
       {/* Tampilan jika tidak ada tanaman */}
       {plants.length === 0 && (
          <div className="empty-state">
-             <img src={plantImg1} alt="No plants" style={{ width: '150px', height: '150px', objectFit: 'contain', opacity: 0.5 }}/>
+             <img src={normalImg0} alt="No plants" style={{ width: '150px', height: '150px', objectFit: 'contain', opacity: 0.5 }}/>
              <p>Your garden is empty. Plant a seed from your Inventory!</p>
          </div>
       )}
@@ -118,18 +142,26 @@ function PlantBed({ plants, updateGameState, waterBalance, showHarvestSuccess })
       {/* Tampilkan HANYA tanaman pertama */}
       {plants.length > 0 && plants.slice(0, 1).map(plant => {
           const maxWater = 5;
-          const progressPercent = (plant.water_level / maxWater) * 100;
+          const currentWaterLevel = Math.min(plant.water_level, maxWater);
+          const progressPercent = (currentWaterLevel / maxWater) * 100;
           const remainingCooldown = cooldownTimers[plant.id] || 0;
           const isOnCooldown = remainingCooldown > 0;
 
           return (
             <div key={plant.id} className="plant-display-card single">
               <img
-                src={getPlantImage(plant.seed_type.name)}
+                src={getPlantImage(plant.seed_type.name, currentWaterLevel)}
                 alt={plant.seed_type.name}
                 className="plant-image"
               />
               <p className="plant-class-text">Class: {plant.seed_type.name}</p>
+              
+              {!plant.is_ready_to_harvest && (
+                <div className="plant-progress-bar-label">
+                  Siram: {currentWaterLevel} / {maxWater} 💧
+                </div>
+              )}
+              
               <div className="plant-progress-bar-outline pdf-style">
                 <div
                   className="plant-progress-bar-fill pdf-style"

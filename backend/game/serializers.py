@@ -1,49 +1,52 @@
 # game/serializers.py
 from rest_framework import serializers
-from .models import Profile, SeedType, UserPlant, UserSeedInventory
+from .models import Profile, SeedType, UserPlant, UserSeedInventory, GameStats # Tambahkan GameStats
 
-# Serializer login (tidak berubah)
+# Serializer login
 class Web3LoginSerializer(serializers.Serializer):
     wallet_address = serializers.CharField(max_length=44)
     signature = serializers.CharField(max_length=128) # Signature dalam base58
 
-# Serializer Tipe Bibit (TAMBAHKAN cooldown_minutes)
+# Serializer Tipe Bibit (Sertakan cooldown_minutes)
 class SeedTypeSerializer(serializers.ModelSerializer):
     class Meta:
         model = SeedType
-        # Tambahkan cooldown_minutes ke field yang diserialisasi
         fields = ['id', 'name', 'price_in_grow', 'harvest_reward_in_grow', 'cooldown_minutes']
 
-# Serializer Tanaman User (TAMBAHKAN last_watered_at)
+# Serializer Tanaman User (Sertakan last_watered_at)
 class UserPlantSerializer(serializers.ModelSerializer):
-    seed_type = SeedTypeSerializer(read_only=True) # Tampilkan detail SeedType
-
+    seed_type = SeedTypeSerializer(read_only=True)
     class Meta:
         model = UserPlant
-        # Tambahkan last_watered_at
         fields = ['id', 'seed_type', 'water_level', 'is_ready_to_harvest', 'planted_at', 'last_watered_at']
 
-# Serializer Inventaris Bibit User (Tampilkan detail SeedType)
+# Serializer Inventaris Bibit User
 class UserSeedInventorySerializer(serializers.ModelSerializer):
     seed_type = SeedTypeSerializer(read_only=True)
-
     class Meta:
         model = UserSeedInventory
         fields = ['id', 'seed_type', 'quantity']
 
-# Serializer Profil User (tidak berubah)
+# Serializer Profil User
 class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = Profile
         fields = ['wallet_address', 'water_balance']
 
-# Serializer utama untuk status game (otomatis mengambil field baru dari serializer relasi)
+# Serializer utama untuk status game
 class GameStateSerializer(serializers.Serializer):
     profile = ProfileSerializer()
     plants = UserPlantSerializer(many=True)
     inventory = UserSeedInventorySerializer(many=True)
 
-# Serializer untuk input (tidak berubah)
+# --- SERIALIZER BARU UNTUK STATS ---
+class GameStatsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GameStats
+        fields = ['total_grow_spent', 'burn_target']
+# -----------------------------------
+
+# Serializer untuk input
 class PlantSeedSerializer(serializers.Serializer):
     inventory_id = serializers.IntegerField()
 
@@ -56,5 +59,5 @@ class HarvestPlantSerializer(serializers.Serializer):
 class VerifyPurchaseSerializer(serializers.Serializer):
     transaction_signature = serializers.CharField(max_length=128)
     item_type = serializers.ChoiceField(choices=['water', 'seed'])
-    item_id = serializers.IntegerField() # ID untuk SeedType, atau 0 untuk air
+    item_id = serializers.IntegerField()
     quantity = serializers.IntegerField(min_value=1) # Validasi quantity >= 1

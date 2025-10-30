@@ -1,4 +1,4 @@
-// src/App.jsx - FINAL LAYOUT + SINGLE PLANT + INVENTORY MODAL + SALDO GROW
+// src/App.jsx - PERBAIKAN BUG HARVEST RESET
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
@@ -10,15 +10,14 @@ import bs58 from 'bs58';
 import './App.css'; // Memuat CSS
 
 // Import komponen game
-// import GameDashboard from './components/GameDashboard.jsx'; // Tidak dipakai lagi
-import PlantBed from './components/PlantBed.jsx'; // Tampilkan PlantBed langsung
-import Inventory from './components/Inventory.jsx'; // Akan dimasukkan ke modal
+import PlantBed from './components/PlantBed.jsx';
+import Inventory from './components/Inventory.jsx';
 
 // Import aset gambar
 import logo from './assets/logo.png';
-import plantImg1 from './assets/plant_level_1.png';
-import plantImg2 from './assets/plant_level_2.png';
-import plantImg3 from './assets/plant_level_3.png';
+import plantImg1 from './assets/normal_4.png';
+import plantImg2 from './assets/rare_4.png';
+import plantImg3 from './assets/epic_4.png';
 import harvestMascot from './assets/maskot_panen.png';
 
 // Baca ENV Vars
@@ -31,9 +30,9 @@ const WATER_PRICE_PER_UNIT = 5000;
 
 // Harga Bibit
 const SEED_PRICES = {
-  1: { name: 'Normal', price: 50000,  itemId: 1, img: plantImg1, desc: "Hasil panen standar." },
-  2: { name: 'Rare',   price: 100000, itemId: 2, img: plantImg2, desc: "Hasil panen lebih tinggi." },
-  3: { name: 'Epic',   price: 200000, itemId: 3, img: plantImg3, desc: "Hasil panen tertinggi." },
+  1: { name: 'Normal', price: 50000,  reward: 100000, itemId: 1, img: plantImg1, desc: "Hasil panen standar." },
+  2: { name: 'Rare',   price: 100000, reward: 200000, itemId: 2, img: plantImg2, desc: "Hasil panen lebih tinggi." },
+  3: { name: 'Epic',   price: 200000, reward: 400000, itemId: 3, img: plantImg3, desc: "Hasil panen tertinggi." },
 };
 
 const LOGIN_MESSAGE = "Sign this message to log in to grow.fun.";
@@ -48,25 +47,18 @@ function App() {
   const [loginError, setLoginError] = useState(null);
   const [buyLoading, setBuyLoading] = useState(false);
   const [buyError, setBuyError] = useState(null);
-
-  // --- STATE BARU: Saldo GROW ---
   const [growBalance, setGrowBalance] = useState(0);
-  // -----------------------------
-
-  // State Modal
   const [showShop, setShowShop] = useState(false);
   const [showWater, setShowWater] = useState(false);
   const [showHarvest, setShowHarvest] = useState(false);
   const [harvestedSeedName, setHarvestedSeedName] = useState("");
   const [buyWaterAmount, setBuyWaterAmount] = useState(1);
-  // --- STATE BARU: Modal Inventory ---
   const [showInventory, setShowInventory] = useState(false);
-  // ------------------------------------
+  
+  // State Burn Progress
+  const [burnProgress, setBurnProgress] = useState({ total_grow_spent: 0, burn_target: 10000000 });
 
-  // Hapus state activeGameView
-  // const [activeGameView, setActiveGameView] = useState('plants');
-
-  // === FUNGSI BARU: Fetch Saldo GROW ===
+  // === FUNGSI Fetch Saldo GROW ===
   const fetchGrowBalance = useCallback(async () => {
     if (!connected || !publicKey || !connection || !GROW_TOKEN_MINT_ADDRESS) {
       setGrowBalance(0);
@@ -83,29 +75,42 @@ function App() {
       console.warn("Gagal fetch saldo GROW (mungkin akun belum ada):", e.message);
       setGrowBalance(0);
     }
-  }, [connected, publicKey, connection]); // Dependensi
+  }, [connected, publicKey, connection]);
 
-  // === FUNGSI INTI (Fetch State) ===
+  // === FUNGSI Fetch Burn Progress ===
+  const fetchBurnProgress = useCallback(async () => {
+      try {
+          const response = await apiClient.get('/burn-progress/');
+          setBurnProgress(response.data);
+          console.log("Burn progress fetched:", response.data);
+      } catch (e) {
+          console.error("Gagal fetch burn progress:", e);
+          setBurnProgress({ total_grow_spent: 0, burn_target: 10000000 });
+      }
+  }, []);
+
+  // === FUNGSI Fetch State Game ===
   const fetchGameState = useCallback(async () => {
     if (!gameState) setLoading(true); setLoginError(null);
     try {
       const response = await apiClient.get('/game/state/');
       setGameState(response.data);
-      fetchGrowBalance(); // Panggil fetchGrowBalance SETELAH game state di-load
+      fetchGrowBalance();
+      fetchBurnProgress(); // Panggil saat game state di-load
     }
     catch (err) { console.error("Gagal fetch game state:", err); handleLogout(); }
     finally { if (!gameState) setLoading(false); }
-  }, [gameState, fetchGrowBalance]); // Tambahkan fetchGrowBalance
+  }, [gameState, fetchGrowBalance, fetchBurnProgress]);
 
   useEffect(() => {
     const token = localStorage.getItem('access_token');
     if (token && !gameState && connected) {
-      fetchGameState(); // Ini akan otomatis memanggil fetchGrowBalance
+      fetchGameState();
     }
     if (!token && gameState) { setGameState(null); }
   }, [fetchGameState, connected]);
 
-  // === FUNGSI LOGIN ===
+  // === FUNGSI Login ===
   const handleLogin = async () => {
     if (!connected || !publicKey || !signMessage) { setLoginError("Wallet tidak terkoneksi."); return; }
     setLoading(true); setLoginError(null);
@@ -118,7 +123,8 @@ function App() {
       const { access, refresh, game_state } = response.data;
       localStorage.setItem('access_token', access); localStorage.setItem('refresh_token', refresh);
       setGameState(game_state);
-      fetchGrowBalance(); // Panggil fetchGrowBalance SETELAH login sukses
+      fetchGrowBalance();
+      fetchBurnProgress(); // Panggil saat login
     } catch (err) {
       console.error("Login Gagal:", err);
       const errMsg = err.response?.data?.error || "Login gagal. Pastikan Anda sign message yang benar.";
@@ -126,24 +132,24 @@ function App() {
     } finally { setLoading(false); }
   };
 
-  // === FUNGSI LOGOUT ===
+  // === FUNGSI Logout ===
   const handleLogout = () => {
     localStorage.removeItem('access_token'); localStorage.removeItem('refresh_token');
     setGameState(null); setLoginError(null); setBuyError(null);
-    setGrowBalance(0); // Reset saldo GROW saat logout
+    setGrowBalance(0);
+    setBurnProgress({ total_grow_spent: 0, burn_target: 10000000 }); // Reset progress
   };
 
-  // Helper update state (diperbarui untuk refresh saldo)
+  // Helper update state (diperbarui untuk refresh saldo & burn)
   const updateGameStateAndBalance = useCallback((newGameState) => {
       setGameState(newGameState);
-      // Beri jeda sedikit agar blockchain (panen) atau DB (beli) sempat update
-      // sebelum kita mengecek saldo baru.
       setTimeout(() => {
           fetchGrowBalance();
+          fetchBurnProgress(); // Panggil di sini juga
       }, 2000); // Jeda 2 detik
-  }, [fetchGrowBalance]); // Dependensi
+  }, [fetchGrowBalance, fetchBurnProgress]);
 
-  // === FUNGSI PEMBELIAN (Panggil updateGameStateAndBalance) ===
+  // === FUNGSI PEMBELIAN (Dengan Cek Saldo) ===
    const handleBuy = async (itemType, itemId, amountInTokensPerUnit, quantity) => {
     if (!publicKey || !connection) { setBuyError('Wallet atau koneksi tidak siap.'); return; }
     if (!GROW_TOKEN_MINT_ADDRESS || !DEV_WALLET_ADDRESS) { setBuyError("Konfigurasi ENV (VITE_...) belum di-set di file .env"); return; }
@@ -198,8 +204,7 @@ function App() {
 
       const response = await apiClient.post('/shop/verify-purchase/', { transaction_signature: signature, item_type: itemType, item_id: itemId, quantity: quantity });
       
-      // Gunakan fungsi update yang baru
-      updateGameStateAndBalance(response.data);
+      updateGameStateAndBalance(response.data); // Gunakan fungsi update baru
 
       if (itemType === 'water') {
         setShowWater(false);
@@ -222,13 +227,14 @@ function App() {
   };
 
 
-  // Helper modal panen
+  // === PERBAIKAN FUNGSI MODAL PANEN ===
   const showHarvestSuccess = (seedName) => {
     setHarvestedSeedName(seedName);
     setShowHarvest(true);
-    // Refresh saldo GROW setelah panen
+    // HANYA refresh saldo, jangan panggil updateGameStateAndBalance
     setTimeout(() => fetchGrowBalance(), 2000); // Jeda 2 detik
   };
+  // === AKHIR PERBAIKAN ===
 
   // === FUNGSI Tombol Landing Page ===
    const handleGrowBagClick = useCallback(async () => {
@@ -252,7 +258,7 @@ function App() {
     } else if (connected && !gameState) { console.log("Sudah connect, mencoba login..."); handleLogin(); }
     else if (connecting) { console.log("Sedang proses connecting..."); }
     else { console.log("Sudah connect dan login."); }
-  }, [connected, connecting, wallet, select, handleLogin]); // Dependensi useCallback
+  }, [connected, connecting, wallet, select, handleLogin]);
 
   // Cek apakah ada tanaman aktif
   const isPlantActive = gameState?.plants?.length > 0;
@@ -274,13 +280,20 @@ function App() {
          </header>
          <div className="landing-content">
              <h1>WELCOME TO GROW.FUN 🌱</h1>
-             <p className="landing-subtitle"> $Grow isn't just a memecoin, it's a living ecosystem where <br/> your plants grow and your bags do too. 💧 </p>
-             <div className="landing-buttons"> <button onClick={handleGrowBagClick} disabled={isButtonDisabled} className="grow-bag-btn"> {buttonText} </button> D</div>
+             <p className="landing-subtitle"> $Grow isn't just a memecoin, it's a living ecosystem where <br/> your plants grow and your bags do too. 🌿💧 </p>
+             <div className="landing-buttons"> 
+                <button onClick={handleGrowBagClick} disabled={isButtonDisabled} className="grow-bag-btn"> 
+                    I'M READY TO <span className="highlight-grow">GROW</span> MY BAG
+                </button> 
+             </div>
              {loginError && <p className="error-message landing-error">{loginError}</p>}
          </div>
       </div>
     );
   }
+  
+  // Hitung persentase burn
+  const burnPercentage = (burnProgress.total_grow_spent / burnProgress.burn_target) * 100;
 
   // Tampilan Game UI (Sudah Login)
   return (
@@ -289,10 +302,7 @@ function App() {
       <header className="game-header">
         <div className="game-header-logo"> <img src={logo} alt="Grow Logo" /> <span>GROW.FUN</span> </div>
         <div className="game-header-stats">
-            <span>
-                <img src={logo} alt="$GROW" className="header-token-icon" /> 
-                $GROW: {growBalance.toLocaleString()}
-            </span>
+            <span> <img src={logo} alt="$GROW" className="header-token-icon" /> $GROW: {growBalance.toLocaleString()} </span>
             <span>💧 Droplets: {gameState.profile.water_balance}</span>
         </div>
         <div className="game-header-actions"> <button onClick={handleLogout} className="game-logout-btn"> LOGOUT </button> <WalletMultiButton /> </div>
@@ -304,15 +314,28 @@ function App() {
               <h4><span className="sidebar-icon">🌱</span> STORE <span className="sidebar-icon">🌱</span></h4>
               <button className={`store-button ${showShop ? 'active' : ''}`} onClick={() => { setShowShop(true); setBuyError(null); }}> SEEDS STORE </button>
               <button className={`store-button ${showWater ? 'active' : ''}`} onClick={() => { setShowWater(true); setBuyError(null); }}> DROPLETS STORE </button>
-              {/* Tombol Inventory Buka Modal */}
               <button className={`store-button ${showInventory ? 'active' : ''}`} onClick={() => setShowInventory(true)}> INVENTORY </button>
-              {/* Tombol My Garden dihapus */}
+              
+              <div className="burn-progress-container">
+                  <h5>BURN EVENT PROGRESS</h5>
+                  <div className="burn-progress-bar-outline">
+                      <div 
+                          className="burn-progress-bar-fill"
+                          style={{ width: `${burnPercentage > 100 ? 100 : burnPercentage}%` }}
+                      ></div>
+                  </div>
+                  <p className="burn-progress-text">
+                      {burnProgress.total_grow_spent.toLocaleString()} / {burnProgress.burn_target.toLocaleString()}
+                  </p>
+                  <p className="burn-progress-subtext">
+                      (Resets after 5M burn)
+                  </p>
+              </div>
           </aside>
           <section className="main-game-area">
-              {/* Tampilkan PlantBed Langsung */}
               <PlantBed
-                  plants={gameState.plants} // Kirim data tanaman
-                  updateGameState={updateGameStateAndBalance} // Kirim fungsi update baru
+                  plants={gameState.plants}
+                  updateGameState={updateGameStateAndBalance}
                   waterBalance={gameState.profile.water_balance}
                   showHarvestSuccess={showHarvestSuccess}
               />
@@ -320,6 +343,7 @@ function App() {
       </main>
 
       {/* --- MODAL (POP-UP) --- */}
+      
       {/* Modal: Toko Tanaman */}
       {showShop && (
         <div className="modal-backdrop"> <div className="modal-content">
@@ -329,15 +353,16 @@ function App() {
             <div className="shop-grid">
               {Object.values(SEED_PRICES).map(seed => (
                 <div key={seed.itemId} className="shop-card">
-                  <img src={seed.img} alt={seed.name} />
-                  <h4>Bibit {seed.name}</h4>
-                  <p>Harga: {seed.price.toString()} $GROW</p>
+                  <img src={seed.img} alt={seed.name} /> 
+                  <h4>{seed.name} Seed</h4>
+                  <p>Price: {seed.price.toString()} $GROW</p>
+                  <p className="shop-reward-text">Reward: {seed.reward.toString()} $GROW</p>
                   <p>{seed.desc}</p>
-                  <button className="shop-buy-btn" onClick={() => handleBuy('seed', seed.itemId, seed.price, 1)} disabled={buyLoading}> {buyLoading ? '...' : 'Beli 1 Bibit'} </button>
+                  <button className="shop-buy-btn" onClick={() => handleBuy('seed', seed.itemId, seed.price, 1)} disabled={buyLoading}> {buyLoading ? '...' : 'Buy 1 Seed'} </button>
                 </div>
               ))}
             </div>
-             <p className="pump-link" style={{marginTop: '1.5rem'}}>Butuh $GROW? Beli di <a href="https://pump.fun" target="_blank" rel="noopener noreferrer">pump.fun</a></p>
+             <p className="pump-link" style={{marginTop: '1.5rem'}}>Need $GROW? Buy on <a href="https://pump.fun" target="_blank" rel="noopener noreferrer">pump.fun</a></p>
         </div> </div>
       )}
 
@@ -349,9 +374,9 @@ function App() {
             {buyError && <p className="error-message">{buyError}</p>}
             <div id="tab-beli-content" className="tab-content">
               <div className="buy-water-content">
-                <p>Harga: {WATER_PRICE_PER_UNIT.toString()} $GROW per 1 Tetesan Air</p>
+                <p>Price: {WATER_PRICE_PER_UNIT.toString()} $GROW per 1 Droplet</p>
                 <div>
-                  <label>Jumlah Beli: </label>
+                  <label>Amount: </label>
                   <input
                     type="number" min="1" step="1" value={buyWaterAmount}
                     onChange={(e) => {
@@ -362,42 +387,39 @@ function App() {
                      }}
                   />
                 </div>
-                <p className="buy-water-total"> Total Biaya: {(WATER_PRICE_PER_UNIT * buyWaterAmount).toString()} $GROW </p>
-                <button className="buy-water-confirm-btn" onClick={() => handleBuy('water', 0, WATER_PRICE_PER_UNIT, buyWaterAmount)} disabled={buyLoading || buyWaterAmount < 1} > {buyLoading ? 'Membeli...' : 'Beli Sekarang'} </button>
-                 <p className="pump-link" style={{marginTop: '1rem'}}>Butuh $GROW? Beli di <a href="https://pump.fun" target="_blank" rel="noopener noreferrer">pump.fun</a></p>
+                <p className="buy-water-total"> Total Cost: {(WATER_PRICE_PER_UNIT * buyWaterAmount).toString()} $GROW </p>
+                <button className="buy-water-confirm-btn" onClick={() => handleBuy('water', 0, WATER_PRICE_PER_UNIT, buyWaterAmount)} disabled={buyLoading || buyWaterAmount < 1} > {buyLoading ? 'Purchasing...' : 'Buy Now'} </button>
+                 <p className="pump-link" style={{marginTop: '1rem'}}>Need $GROW? Buy on <a href="https://pump.fun" target="_blank" rel="noopener noreferrer">pump.fun</a></p>
               </div>
             </div>
         </div> </div>
       )}
 
-      {/* --- MODAL BARU: Inventory --- */}
+      {/* Modal: Inventory */}
       {showInventory && (
           <div className="modal-backdrop">
               <div className="modal-content">
                   <button onClick={() => setShowInventory(false)} className="modal-close-btn">X</button>
                   <h3>INVENTORY</h3>
-                  {/* Masukkan komponen Inventory di sini */}
                   <Inventory
                       inventory={gameState.inventory}
-                      updateGameState={updateGameStateAndBalance} // Kirim fungsi update baru
-                      isPlantActive={isPlantActive} // Kirim status tanaman
+                      updateGameState={updateGameStateAndBalance}
+                      isPlantActive={isPlantActive}
                   />
               </div>
           </div>
       )}
-      {/* ----------------------------- */}
-
 
       {/* Modal: Panen Sukses */}
       {showHarvest && (
         <div className="modal-backdrop">
           <div className="modal-content harvest-success-content">
             <button onClick={() => setShowHarvest(false)} className="modal-close-btn">X</button>
-            <img src={harvestMascot} alt="Panen Sukses" />
-            <h2>PANEN BERHASIL!</h2>
-            <p>Anda berhasil memanen bibit **{harvestedSeedName}**!</p>
-            <p style={{fontSize: '0.9rem', color: '#555'}}>(Reward $GROW sudah masuk ke wallet Anda)</p>
-            <button onClick={() => setShowHarvest(false)}> Lanjutkan Menanam! </button>
+            <img src={harvestMascot} alt="Harvest Success" />
+            <h2>HARVEST SUCCESSFUL!</h2>
+            <p>You successfully harvested your **{harvestedSeedName}** plant!</p>
+            <p style={{fontSize: '0.9rem', color: '#555'}}>(Your $GROW reward has been sent to your wallet)</p>
+            <button onClick={() => setShowHarvest(false)}> Keep Growing! </button>
           </div>
         </div>
       )}
