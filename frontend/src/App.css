@@ -2,7 +2,7 @@
 
 /* Reset & Root Variables */
 :root {
-  --font-main: 'Poppins', sans-serif;
+  --font-main: 'Poppins', "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
   /* --- PALET WARNA BARU --- */
   --color-green-light: #427953;
   --color-green-dark: #0c3318;
@@ -242,6 +242,38 @@ body {
 .harvest-success-content button:hover { background-color: rgba(227, 204, 120, var(--opacity-button-hover)); opacity: var(--opacity-button-hover); }
 
 .error-message { color: var(--color-error-text); background-color: var(--color-error-bg); border: 1px solid var(--color-error-border); padding: 0.75rem; border-radius: 6px; margin: 1rem 0; font-weight: 500; font-size: 0.9rem; }
+
+/* --- STYLE BARU UNTUK BIBIT TERKUNCI (DARI LANGKAH SEBELUMNYA) --- */
+.shop-card.locked {
+  opacity: 0.7;
+  background-color: #f0f0f0; /* Latar belakang sedikit abu-abu */
+  position: relative;
+  overflow: hidden;
+}
+
+/* (Opsional) Tambahkan ikon gembok */
+.shop-card.locked::after {
+  content: '🔒';
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  font-size: 1.2rem;
+  opacity: 0.3;
+}
+
+.shop-card.locked .shop-buy-btn {
+  background-color: var(--color-disabled);
+  cursor: not-allowed;
+}
+
+.shop-requirement-text {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-error-text);
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+/* --- AKHIR STYLE BARU --- */
 
 
 /* --- PERBAIKAN RESPONSIVE (MOBILE) --- */

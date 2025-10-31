@@ -18,7 +18,7 @@ class SeedType(models.Model):
     # Reward panen (unit terkecil - 0 desimal)
     harvest_reward_in_grow = models.PositiveBigIntegerField()
     # Cooldown antar siraman dalam menit
-    cooldown_minutes = models.PositiveSmallIntegerField(default=1)
+    cooldown_minutes = models.PositiveSmallIntegerField(default=5)
     
     def __str__(self): return self.name
 
@@ -97,8 +97,14 @@ class GameStats(models.Model):
     burn_target = models.PositiveBigIntegerField(default=10000000, help_text="Target spend required to trigger next burn (10 Million GROW)")
     burn_amount = models.PositiveBigIntegerField(default=5000000, help_text="Amount to burn when target is reached (5 Million GROW)")
 
+    # --- TAMBAHAN UNTUK REWARD POOL ---
+    total_grow_rewarded = models.PositiveBigIntegerField(default=0, help_text="Total GROW paid out as harvest rewards (in smallest unit)")
+    reward_pool_limit = models.PositiveBigIntegerField(default=20000000, help_text="Max rewards to pay out from the game (20 Million GROW)")
+    # ------------------------------------
+
     def __str__(self):
-        return f"Total Spent: {self.total_grow_spent} / Target: {self.burn_target}"
+        # Diperbarui untuk menampilkan info reward
+        return f"Spent: {self.total_grow_spent} / Rewarded: {self.total_grow_rewarded}"
 
     def save(self, *args, **kwargs):
         # Pastikan hanya ada satu instance (pk=1)
@@ -118,6 +124,13 @@ class GameStats(models.Model):
             self.save()
             return True # Target tercapai!
         return False
+
+    # --- HELPER BARU UNTUK CEK REWARD POOL ---
+    @property
+    def is_reward_pool_empty(self):
+        """Cek apakah batas reward sudah tercapai."""
+        return self.total_grow_rewarded >= self.reward_pool_limit
+    # ---------------------------------------
 # ------------------------------------
 
 

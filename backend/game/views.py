@@ -281,25 +281,60 @@ class HarvestPlantView(APIView):
     def post(self, request, *args, **kwargs):
         serializer = HarvestPlantSerializer(data=request.data)
         if not serializer.is_valid(): return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        
         plant_id = serializer.validated_data['plant_id']; profile = request.user.profile
+        
         try:
+            # --- LOGIKA REWARD POOL BARU (Bagian 1: Pengecekan) ---
+            stats, _ = GameStats.objects.get_or_create(pk=1)
+
+            # 1. Cek apakah pool sudah habis
+            if stats.is_reward_pool_empty:
+                logger.warning(f"Harvest failed: Reward pool limit ({stats.reward_pool_limit}) has been reached. Total rewarded: {stats.total_grow_rewarded}")
+                return Response({'error': 'The game\'s reward pool is now empty. Thank you for playing!'}, status=status.HTTP_400_BAD_REQUEST)
+
+            # 2. Dapatkan info tanaman
             plant = get_object_or_404(UserPlant, id=plant_id, owner=profile)
-            if not plant.is_ready_to_harvest: return Response({'error': 'Plant is not ready to harvest.'}, status=status.HTTP_400_BAD_REQUEST)
+            if not plant.is_ready_to_harvest: 
+                return Response({'error': 'Plant is not ready to harvest.'}, status=status.HTTP_400_BAD_REQUEST)
+
+            amount = int(plant.seed_type.harvest_reward_in_grow)
+
+            # 3. Cek apakah reward INI akan melebihi batas
+            if (stats.total_grow_rewarded + amount) > stats.reward_pool_limit:
+                logger.warning(f"Harvest failed: This reward ({amount}) would exceed the pool limit ({stats.reward_pool_limit}). Total rewarded: {stats.total_grow_rewarded}")
+                return Response({'error': 'This harvest would exceed the game\'s reward pool limit. The pool is nearly empty.'}, status=status.HTTP_400_BAD_REQUEST)
+            # --- AKHIR LOGIKA REWARD POOL BARU (Bagian 1) ---
+
             token_client = Token(conn=solana_client, pubkey=FAKE_GROW_MINT_ADDRESS, program_id=TOKEN_PROGRAM_ID, payer=REWARD_WALLET_KEYPAIR)
             source_ata = get_associated_token_address(owner=REWARD_WALLET_KEYPAIR.pubkey(), mint=FAKE_GROW_MINT_ADDRESS)
             dest_pubkey = PublicKey.from_string(profile.wallet_address)
             dest_ata = get_associated_token_address(owner=dest_pubkey, mint=FAKE_GROW_MINT_ADDRESS)
-            amount = int(plant.seed_type.harvest_reward_in_grow)
-            try: account_info = token_client.get_account_info(dest_ata)
-            except Exception: logger.info(f"Destination ATA {dest_ata} for user {dest_pubkey} not found. Creating it..."); token_client.create_associated_token_account(owner=dest_pubkey, skip_confirmation=False, opts=TxOpts(preflight_commitment="confirmed"))
+            
+            try: 
+                account_info = token_client.get_account_info(dest_ata)
+            except Exception: 
+                logger.info(f"Destination ATA {dest_ata} for user {dest_pubkey} not found. Creating it...")
+                token_client.create_associated_token_account(owner=dest_pubkey, skip_confirmation=False, opts=TxOpts(preflight_commitment="confirmed"))
+            
             tx_sig_resp = token_client.transfer(source=source_ata, dest=dest_ata, owner=REWARD_WALLET_KEYPAIR, amount=amount, opts=TxOpts(skip_confirmation=False, preflight_commitment="confirmed"))
             tx_sig = tx_sig_resp.value
+            
             logger.info(f"Harvest reward sent! User: {profile.wallet_address}, Amount: {amount}, TX: {tx_sig}")
+
+            # --- LOGIKA REWARD POOL BARU (Bagian 2: Update) ---
+            # Update statistik HANYA JIKA transfer berhasil
+            stats.total_grow_rewarded += amount
+            stats.save()
+            # ------------------------------------------------
+
             plant.delete()
             game_state = get_game_state_data(profile)
             return Response(game_state, status=status.HTTP_200_OK)
+        
         except UserPlant.DoesNotExist: return Response({'error': 'Plant not found.'}, status=status.HTTP_404_NOT_FOUND)
         except Exception as e:
             logger.error(f"Harvest failed: {e}")
-            if "insufficient" in str(e).lower(): return Response({'error': 'Reward pool is empty. Please notify developer.'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+            if "insufficient" in str(e).lower(): 
+                return Response({'error': 'Reward pool is empty. Please notify developer.'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
             return Response({'error': f"Harvest failed: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

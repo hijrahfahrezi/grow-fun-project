@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import apiClient from '../api';
-import '../App.css'; // Memuat style
+import '../App.css';
 
 // --- PERBAIKAN: Impor gambar TUNAS (level 0) ---
 import plantImg1 from '../assets/normal_0.png'; // Tunas normal

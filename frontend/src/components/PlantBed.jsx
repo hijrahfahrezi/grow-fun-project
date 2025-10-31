@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import apiClient from '../api';
-import '../App.css'; // Memuat style
+import '../App.css';
 
 // Import gambar tanaman
 import normalImg0 from '../assets/normal_0.png';

@@ -1,4 +1,4 @@
-// src/App.jsx - PERBAIKAN BUG HARVEST RESET
+// src/App.jsx - MODIFIKASI: Menambahkan Token Lock/Barrier
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
@@ -7,7 +7,7 @@ import { PublicKey, Transaction } from '@solana/web3.js';
 import { getOrCreateAssociatedTokenAccount, createTransferInstruction, getAssociatedTokenAddress } from '@solana/spl-token';
 import apiClient from './api';
 import bs58 from 'bs58';
-import './App.css'; // Memuat CSS
+import './App.css';
 
 // Import komponen game
 import PlantBed from './components/PlantBed.jsx';
@@ -30,10 +30,18 @@ const WATER_PRICE_PER_UNIT = 5000;
 
 // Harga Bibit
 const SEED_PRICES = {
-  1: { name: 'Normal', price: 50000,  reward: 100000, itemId: 1, img: plantImg1, desc: "Hasil panen standar." },
-  2: { name: 'Rare',   price: 100000, reward: 200000, itemId: 2, img: plantImg2, desc: "Hasil panen lebih tinggi." },
-  3: { name: 'Epic',   price: 200000, reward: 400000, itemId: 3, img: plantImg3, desc: "Hasil panen tertinggi." },
+  1: { name: 'Normal', price: 50000,  reward: 100000, itemId: 1, img: plantImg1, desc: "Standard harvest yield." },
+  2: { name: 'Rare',   price: 100000, reward: 200000, itemId: 2, img: plantImg2, desc: "Higher harvest yield." },
+  3: { name: 'Epic',   price: 200000, reward: 400000, itemId: 3, img: plantImg3, desc: "Highest harvest yield." },
 };
+
+// --- TAMBAHAN: Persyaratan Saldo untuk Beli Bibit ---
+const SEED_REQUIREMENTS = {
+  1: 1000000,  // Normal: 1 Juta $GROW
+  2: 5000000,  // Rare: 5 Juta $GROW
+  3: 10000000, // Epic: 10 Juta $GROW
+};
+// ----------------------------------------------------
 
 const LOGIN_MESSAGE = "Sign this message to log in to grow.fun.";
 
@@ -280,7 +288,7 @@ function App() {
          </header>
          <div className="landing-content">
              <h1>WELCOME TO GROW.FUN 🌱</h1>
-             <p className="landing-subtitle"> $Grow isn't just a memecoin, it's a living ecosystem where <br/> your plants grow and your bags do too. 🌿💧 </p>
+             <p className="landing-subtitle"> $GROW isn't just a memecoin, it's a living ecosystem where <br/> your plants grow and your bags do too. 🌿💧 </p>
              <div className="landing-buttons"> 
                 <button onClick={handleGrowBagClick} disabled={isButtonDisabled} className="grow-bag-btn"> 
                     I'M READY TO <span className="highlight-grow">GROW</span> MY BAG
@@ -351,18 +359,41 @@ function App() {
             <h3>SEEDS STORE</h3>
             {buyError && <p className="error-message">{buyError}</p>}
             <div className="shop-grid">
-              {Object.values(SEED_PRICES).map(seed => (
-                <div key={seed.itemId} className="shop-card">
+              {Object.values(SEED_PRICES).map(seed => {
+                
+                // --- LOGIKA BARU UNTUK KUNCI BIBIT ---
+                const requiredAmount = SEED_REQUIREMENTS[seed.itemId] || 0;
+                const isLocked = growBalance < requiredAmount;
+                // --- AKHIR LOGIKA BARU ---
+                
+                return (
+                <div key={seed.itemId} className={`shop-card ${isLocked ? 'locked' : ''}`}> {/* 1. Tambah class 'locked' */}
                   <img src={seed.img} alt={seed.name} /> 
                   <h4>{seed.name} Seed</h4>
                   <p>Price: {seed.price.toString()} $GROW</p>
                   <p className="shop-reward-text">Reward: {seed.reward.toString()} $GROW</p>
-                  <p>{seed.desc}</p>
-                  <button className="shop-buy-btn" onClick={() => handleBuy('seed', seed.itemId, seed.price, 1)} disabled={buyLoading}> {buyLoading ? '...' : 'Buy 1 Seed'} </button>
+                  
+                  {/* 2. Tampilkan deskripsi ATAU pesan terkunci */}
+                  {isLocked ? (
+                     <p className="shop-requirement-text">
+                       (Hold {requiredAmount.toLocaleString()} $GROW to unlock)
+                     </p>
+                  ) : (
+                    <p>{seed.desc}</p>
+                  )}
+
+                  {/* 3. Nonaktifkan tombol jika terkunci */}
+                  <button 
+                    className="shop-buy-btn" 
+                    onClick={() => handleBuy('seed', seed.itemId, seed.price, 1)} 
+                    disabled={buyLoading || isLocked} 
+                  > 
+                    {buyLoading ? '...' : (isLocked ? 'Locked' : 'Buy 1 Seed')} 
+                  </button>
                 </div>
-              ))}
+              )})}
             </div>
-             <p className="pump-link" style={{marginTop: '1.5rem'}}>Need $GROW? Buy on <a href="https://pump.fun" target="_blank" rel="noopener noreferrer">pump.fun</a></p>
+             <p className="pump-link" style={{marginTop: '1.5rem'}}>Need $GROW? Buy on <a href="https.pump.fun" target="_blank" rel="noopener noreferrer">pump.fun</a></p>
         </div> </div>
       )}
 
@@ -417,7 +448,7 @@ function App() {
             <button onClick={() => setShowHarvest(false)} className="modal-close-btn">X</button>
             <img src={harvestMascot} alt="Harvest Success" />
             <h2>HARVEST SUCCESSFUL!</h2>
-            <p>You successfully harvested your **{harvestedSeedName}** plant!</p>
+            <p>You successfully harvested your {harvestedSeedName} plant!</p>
             <p style={{fontSize: '0.9rem', color: '#555'}}>(Your $GROW reward has been sent to your wallet)</p>
             <button onClick={() => setShowHarvest(false)}> Keep Growing! </button>
           </div>
